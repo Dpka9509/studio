@@ -114,10 +114,10 @@ export default function LoginPage() {
                   Forgot Password?
                 </Link>
                 <Link
-                  href="/register"
+                  href="/signup"
                   className="font-semibold text-primary underline"
                 >
-                  Register
+                  Sign Up
                 </Link>
             </div>
           </CardFooter>
