@@ -65,13 +65,13 @@ export default function EmergencyPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] bg-background p-4">
       <Alert className={cn(
-          "max-w-xl mb-8",
-          isAlertActive ? "bg-green-50 border-green-200 text-green-800 [&>svg]:text-green-600" : "bg-yellow-50 border-yellow-200 text-yellow-800 [&>svg]:text-yellow-600"
+          "max-w-xl mb-8 border-yellow-200 bg-yellow-50 text-yellow-800 [&>svg]:text-yellow-600",
+          isAlertActive && "border-green-200 bg-green-50 text-green-800 [&>svg]:text-green-600"
         )}>
         {isAlertActive ? <BellOff className="h-4 w-4" /> : <Info className="h-4 w-4" />}
-        <AlertTitle>{isAlertActive ? "Alert is Active" : "This is a demonstration"}</AlertTitle>
+        <AlertTitle>{isAlertActive ? "Alert is Active" : "For Demonstration Purposes Only"}</AlertTitle>
         <AlertDescription>
-         {isAlertActive ? "Press the button below to cancel the alert." : "Pressing this button does not contact emergency services."}
+         {isAlertActive ? "Press the button below to cancel the alert." : "This is a demo. Pressing the button will not contact emergency services."}
         </AlertDescription>
       </Alert>
 
@@ -142,4 +142,3 @@ export default function EmergencyPage() {
     </div>
   );
 }
-
