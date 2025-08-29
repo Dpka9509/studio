@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Home, User, ShieldAlert, FileText, Settings } from "lucide-react";
+import { Home, User, ShieldAlert, FileText, Settings, Mic } from "lucide-react";
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import VoiceAssistant from "@/components/VoiceAssistant";
 
 export default function HomeLayout({
   children,
@@ -12,6 +14,7 @@ export default function HomeLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   const navItems = [
     { href: "/home", icon: Home, label: "Home" },
@@ -41,25 +44,36 @@ export default function HomeLayout({
         </div>
       </header>
       <main className="flex-1 pb-20">{children}</main>
-      <footer className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t z-50">
-        <nav className="grid grid-cols-4 items-center h-16 max-w-lg mx-auto">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex flex-col items-center justify-center w-full h-full transition-colors",
-                pathname === item.href
-                  ? "text-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <item.icon className="h-6 w-6 mb-1" />
-              <span className="text-xs">{item.label}</span>
-            </Link>
-          ))}
-        </nav>
+      <footer className="fixed bottom-0 left-0 right-0 z-50">
+        <div className="relative max-w-lg mx-auto">
+          <Button 
+            className="absolute -top-16 right-4 rounded-full w-16 h-16 shadow-lg"
+            size="icon"
+            onClick={() => setIsAssistantOpen(true)}
+            aria-label="Open Voice Assistant"
+          >
+            <Mic className="h-8 w-8" />
+          </Button>
+          <nav className="grid grid-cols-4 items-center h-16 bg-background/95 backdrop-blur-sm border-t">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex flex-col items-center justify-center w-full h-full transition-colors",
+                  pathname === item.href
+                    ? "text-foreground font-semibold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <item.icon className="h-6 w-6 mb-1" />
+                <span className="text-xs">{item.label}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
       </footer>
+      <VoiceAssistant isOpen={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
     </div>
   );
 }
