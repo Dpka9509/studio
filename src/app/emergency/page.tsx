@@ -1,10 +1,46 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { MapPin, Loader2 } from "lucide-react";
 
 export default function EmergencyPage() {
+  const [location, setLocation] = useState<string | null>(null);
+  const [isLocating, setIsLocating] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          setLocation(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+          setIsLocating(false);
+        },
+        (error) => {
+          console.warn("Could not get location:", error.message);
+          toast({
+            variant: "destructive",
+            title: "Location Error",
+            description: "Could not fetch your location. Please ensure location services are enabled.",
+          });
+          setIsLocating(false);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Location Error",
+            description: "Geolocation is not supported by your browser.",
+        });
+        setIsLocating(false);
+    }
+  }, [toast]);
+
+
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] bg-background p-4">
        <div className="relative flex items-center justify-center">
@@ -20,6 +56,23 @@ export default function EmergencyPage() {
         <p className="text-center text-muted-foreground mt-12">
             Press in case of emergency.
         </p>
+
+        <div className="mt-8 w-full max-w-sm text-center">
+            <h3 className="text-lg font-semibold mb-2">Your Current Location</h3>
+            <div className="flex items-center justify-center space-x-2 bg-muted p-3 rounded-lg">
+                <MapPin className="h-5 w-5 text-muted-foreground" />
+                {isLocating ? (
+                    <div className="flex items-center text-muted-foreground">
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <span>Fetching location...</span>
+                    </div>
+                ) : location ? (
+                     <span className="font-mono text-foreground">{location}</span>
+                ) : (
+                    <span className="text-destructive-foreground">Location not available</span>
+                )}
+            </div>
+        </div>
 
       <style jsx>{`
         @keyframes pulse-strong {
