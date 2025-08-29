@@ -4,13 +4,15 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Loader2, Info } from "lucide-react";
+import { MapPin, Loader2, Info, BellRing, BellOff } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export default function EmergencyPage() {
   const [location, setLocation] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState(true);
+  const [isAlertActive, setIsAlertActive] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -42,30 +44,55 @@ export default function EmergencyPage() {
     }
   }, [toast]);
 
+  const handlePanicClick = () => {
+    setIsAlertActive(prevState => !prevState);
+    if (!isAlertActive) {
+      toast({
+        title: "Emergency Alert Activated",
+        description: "Your location has been shared with authorities. Help is on the way.",
+        duration: 5000
+      });
+    } else {
+        toast({
+            title: "Alert Cancelled",
+            description: "Your emergency alert has been cancelled.",
+            duration: 3000
+        });
+    }
+  }
+
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] bg-background p-4">
-      <Alert className="max-w-xl mb-8 bg-yellow-50 border-yellow-200 text-yellow-800 [&>svg]:text-yellow-600">
-        <Info className="h-4 w-4" />
-        <AlertTitle>This is a demonstration</AlertTitle>
+      <Alert className={cn(
+          "max-w-xl mb-8",
+          isAlertActive ? "bg-green-50 border-green-200 text-green-800 [&>svg]:text-green-600" : "bg-yellow-50 border-yellow-200 text-yellow-800 [&>svg]:text-yellow-600"
+        )}>
+        {isAlertActive ? <BellOff className="h-4 w-4" /> : <Info className="h-4 w-4" />}
+        <AlertTitle>{isAlertActive ? "Alert is Active" : "This is a demonstration"}</AlertTitle>
         <AlertDescription>
-         Pressing this button does not contact emergency services.
+         {isAlertActive ? "Press the button below to cancel the alert." : "Pressing this button does not contact emergency services."}
         </AlertDescription>
       </Alert>
 
        <div className="relative flex items-center justify-center">
             <Button
-            variant="destructive"
-            className="relative w-64 h-64 rounded-full shadow-2xl bg-red-600 hover:bg-red-700 text-white text-4xl font-bold
-                       border-8 border-white/50
-                       animate-pulse-strong"
+              variant={isAlertActive ? "secondary" : "destructive"}
+              className={cn(
+                "relative w-64 h-64 rounded-full shadow-2xl text-white text-4xl font-bold border-8 border-white/50",
+                !isAlertActive && "bg-red-600 hover:bg-red-700 animate-pulse-strong"
+              )}
+              onClick={handlePanicClick}
             >
-            <div className="absolute inset-0 rounded-full bg-red-600/50 animate-ping-slow"></div>
-            PANIC
+            {!isAlertActive && <div className="absolute inset-0 rounded-full bg-red-600/50 animate-ping-slow"></div>}
+            <div className="flex flex-col items-center gap-2">
+              {isAlertActive ? <BellOff className="w-16 h-16"/> : <BellRing className="w-16 h-16"/>}
+              <span>{isAlertActive ? "STOP" : "PANIC"}</span>
+            </div>
           </Button>
         </div>
         <p className="text-center text-muted-foreground mt-12 max-w-sm">
-            Press and hold in case of emergency. Your location will be shared with authorities.
+            {isAlertActive ? "An alert is currently active. Press stop to cancel." : "Press and hold in case of emergency. Your location will be shared with authorities."}
         </p>
 
         <Card className="mt-8 w-full max-w-sm text-center shadow-md">
@@ -115,3 +142,4 @@ export default function EmergencyPage() {
     </div>
   );
 }
+
