@@ -3,8 +3,11 @@
 import { Shield, UserCircle, Map, FileText, LifeBuoy } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 export default function HomePage() {
+  const router = useRouter();
+
   return (
     <div className="flex flex-col h-full w-full">
       <header className="flex justify-between items-center p-4 border-b">
@@ -17,19 +20,25 @@ export default function HomePage() {
 
       <main className="flex-1 flex flex-col items-center justify-center p-4 space-y-12">
         <div className="relative flex items-center justify-center">
+          <Link href="/emergency">
             <Button
-            variant="destructive"
-            className="relative w-52 h-52 rounded-full shadow-2xl bg-red-600 hover:bg-red-700 text-white text-3xl font-bold
+              variant="destructive"
+              className="relative w-52 h-52 rounded-full shadow-2xl bg-red-600 hover:bg-red-700 text-white text-3xl font-bold
                        animate-pulse-strong"
             >
-            <div className="absolute inset-0 rounded-full bg-red-600/50 animate-ping-slow"></div>
-            PANIC
-          </Button>
+              <div className="absolute inset-0 rounded-full bg-red-600/50 animate-ping-slow"></div>
+              PANIC
+            </Button>
+          </Link>
         </div>
 
         <div className="grid grid-cols-3 gap-4 w-full max-w-sm">
           <ActionButton icon={Map} label="Nearby Police" />
-          <ActionButton icon={FileText} label="Report Incident" />
+          <ActionButton 
+            icon={FileText} 
+            label="Report Incident" 
+            onClick={() => router.push('/report')}
+          />
           <ActionButton icon={LifeBuoy} label="Safety Tips" />
         </div>
       </main>
@@ -63,9 +72,9 @@ export default function HomePage() {
   );
 }
 
-function ActionButton({ icon: Icon, label }: { icon: React.ElementType, label: string }) {
+function ActionButton({ icon: Icon, label, onClick }: { icon: React.ElementType, label: string, onClick?: () => void }) {
   return (
-    <Button variant="outline" className="flex flex-col items-center justify-center h-24 space-y-2 rounded-lg shadow-md">
+    <Button variant="outline" className="flex flex-col items-center justify-center h-24 space-y-2 rounded-lg shadow-md" onClick={onClick}>
       <Icon className="h-8 w-8 text-secondary" />
       <span className="text-xs text-center">{label}</span>
     </Button>

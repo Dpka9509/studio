@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Home, User, ShieldAlert } from "lucide-react";
+import { Home, User, ShieldAlert, FileText } from "lucide-react";
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
 
@@ -14,15 +14,16 @@ export default function HomeLayout({
 
   const navItems = [
     { href: "/home", icon: Home, label: "Home" },
-    { href: "/profile", icon: User, label: "Profile" },
+    { href: "/report", icon: FileText, label: "Report" },
     { href: "/emergency", icon: ShieldAlert, label: "Emergency" },
+    { href: "/profile", icon: User, label: "Profile" },
   ];
 
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1 pb-20 bg-muted/20">{children}</main>
       <footer className="fixed bottom-0 left-0 right-0 bg-background border-t">
-        <nav className="flex justify-around items-center h-16">
+        <nav className="grid grid-cols-4 items-center h-16">
           {navItems.map((item) => (
             <Link
               key={item.href}
