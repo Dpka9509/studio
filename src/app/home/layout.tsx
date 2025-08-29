@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Home, User, ShieldAlert, FileText, Settings } from "lucide-react";
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export default function HomeLayout({
   children,
