@@ -77,14 +77,14 @@ export default function EmergencyPage() {
 
        <div className="relative flex items-center justify-center">
             <Button
-              variant={isAlertActive ? "secondary" : "destructive"}
+              variant={isAlertActive ? "secondary" : "default"}
               className={cn(
                 "relative w-64 h-64 rounded-full shadow-2xl text-white text-4xl font-bold border-8 border-white/50",
-                !isAlertActive && "bg-red-600 hover:bg-red-700 animate-pulse-strong"
+                !isAlertActive && "bg-green-600 hover:bg-green-700 animate-pulse-strong"
               )}
               onClick={handlePanicClick}
             >
-            {!isAlertActive && <div className="absolute inset-0 rounded-full bg-red-600/50 animate-ping-slow"></div>}
+            {!isAlertActive && <div className="absolute inset-0 rounded-full bg-green-600/50 animate-ping-slow"></div>}
             <div className="flex flex-col items-center gap-2">
               {isAlertActive ? <BellOff className="w-16 h-16"/> : <BellRing className="w-16 h-16"/>}
               <span>{isAlertActive ? "STOP" : "PANIC"}</span>
@@ -118,11 +118,11 @@ export default function EmergencyPage() {
         @keyframes pulse-strong {
           0%, 100% {
             transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+            box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
           }
           50% {
             transform: scale(1.05);
-            box-shadow: 0 0 20px 40px rgba(220, 38, 38, 0);
+            box-shadow: 0 0 20px 40px rgba(22, 163, 74, 0);
           }
         }
         .animate-pulse-strong {
