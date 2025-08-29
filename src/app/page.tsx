@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
 import { User } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +32,7 @@ const loginSchema = z.object({
 });
 
 export default function LoginPage() {
+  const router = useRouter();
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -42,6 +44,7 @@ export default function LoginPage() {
   function onSubmit(values: z.infer<typeof loginSchema>) {
     console.log("Login submitted with:", values);
     // In a real application, you'd make an API call here.
+    router.push("/home");
   }
 
   return (

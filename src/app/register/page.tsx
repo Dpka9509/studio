@@ -7,6 +7,7 @@ import * as z from "zod";
 import Link from "next/link";
 import { UserPlus, Camera, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +44,7 @@ export default function RegisterPage() {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -69,6 +71,7 @@ export default function RegisterPage() {
   function onSubmit(values: z.infer<typeof registerSchema>) {
     console.log("Registration submitted with:", values);
     // In a real application, you'd handle form submission here.
+    router.push("/home");
   }
 
   return (
