@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Home, User, ShieldAlert, FileText } from "lucide-react";
+import { Home, User, ShieldAlert, FileText, Settings } from "lucide-react";
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
 
@@ -20,10 +20,28 @@ export default function HomeLayout({
   ];
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <main className="flex-1 pb-20 bg-muted/20">{children}</main>
-      <footer className="fixed bottom-0 left-0 right-0 bg-background border-t">
-        <nav className="grid grid-cols-4 items-center h-16">
+    <div className="flex flex-col min-h-screen bg-background">
+      <header className="sticky top-0 z-40 w-full border-b bg-background">
+        <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
+          <Link href="/home" className="flex items-center gap-2 font-bold">
+            <ShieldAlert className="h-6 w-6 text-destructive" />
+            <span className="">Safe Passage</span>
+          </Link>
+          <div className="flex flex-1 items-center justify-end space-x-4">
+            <nav className="flex items-center space-x-1">
+              <Link href="/profile">
+                <Button variant="ghost" size="icon">
+                  <Settings className="h-5 w-5" />
+                  <span className="sr-only">Settings</span>
+                </Button>
+              </Link>
+            </nav>
+          </div>
+        </div>
+      </header>
+      <main className="flex-1 pb-20">{children}</main>
+      <footer className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t z-50">
+        <nav className="grid grid-cols-4 items-center h-16 max-w-lg mx-auto">
           {navItems.map((item) => (
             <Link
               key={item.href}
@@ -31,12 +49,12 @@ export default function HomeLayout({
               className={cn(
                 "flex flex-col items-center justify-center w-full h-full transition-colors",
                 pathname === item.href
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-primary"
+                  ? "text-foreground font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <item.icon className="h-6 w-6" />
-              <span className="text-xs font-medium">{item.label}</span>
+              <item.icon className="h-6 w-6 mb-1" />
+              <span className="text-xs">{item.label}</span>
             </Link>
           ))}
         </nav>

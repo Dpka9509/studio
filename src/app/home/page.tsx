@@ -1,57 +1,72 @@
 "use client";
 
-import { Shield, UserCircle, Map, FileText, LifeBuoy } from "lucide-react";
+import { Shield, Map, FileText, LifeBuoy, UserCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
 
 export default function HomePage() {
   const router = useRouter();
 
   return (
-    <div className="flex flex-col h-full w-full">
-      <header className="flex justify-between items-center p-4 border-b">
-        <Shield className="h-8 w-8 text-primary" />
-        <h1 className="text-xl font-bold">Safe Passage</h1>
-        <Link href="/profile">
-          <UserCircle className="h-8 w-8 text-muted-foreground hover:text-primary" />
-        </Link>
-      </header>
+    <div className="container max-w-4xl py-8">
+      <div className="text-center mb-12">
+        <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+          Welcome, stay safe!
+        </h1>
+        <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed mt-4">
+          Your safety is our priority. Access emergency services and report incidents with one tap.
+        </p>
+      </div>
 
-      <main className="flex-1 flex flex-col items-center justify-center p-4 space-y-12">
-        <div className="relative flex items-center justify-center">
-          <Link href="/emergency">
+      <Card className="w-full max-w-md mx-auto mb-12 shadow-2xl bg-gradient-to-br from-red-500 to-red-700 text-destructive-foreground">
+        <CardContent className="p-8 flex flex-col items-center justify-center text-center">
+           <Link href="/emergency">
             <Button
               variant="destructive"
-              className="relative w-52 h-52 rounded-full shadow-2xl bg-red-600 hover:bg-red-700 text-white text-3xl font-bold
-                       animate-pulse-strong"
+              className="relative w-48 h-48 rounded-full shadow-2xl bg-red-600 hover:bg-red-500 text-white text-3xl font-bold
+                         border-8 border-white/50
+                         animate-pulse-strong"
             >
               <div className="absolute inset-0 rounded-full bg-red-600/50 animate-ping-slow"></div>
               PANIC
             </Button>
           </Link>
-        </div>
+           <p className="mt-6 font-semibold">In case of emergency, press the button above.</p>
+        </CardContent>
+      </Card>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <ActionCard
+          icon={Map}
+          title="Nearby Police"
+          description="Find the nearest police stations on the map."
+          onClick={() => {}}
+        />
+        <ActionCard
+          icon={FileText}
+          title="Report Incident"
+          description="File a report for an incident you witnessed or experienced."
+          onClick={() => router.push('/report')}
+        />
+        <ActionCard
+          icon={LifeBuoy}
+          title="Safety Tips"
+          description="Get useful tips to stay safe during your travels."
+          onClick={() => {}}
+        />
+      </div>
 
-        <div className="grid grid-cols-3 gap-4 w-full max-w-sm">
-          <ActionButton icon={Map} label="Nearby Police" />
-          <ActionButton 
-            icon={FileText} 
-            label="Report Incident" 
-            onClick={() => router.push('/report')}
-          />
-          <ActionButton icon={LifeBuoy} label="Safety Tips" />
-        </div>
-      </main>
-
-      <style jsx>{`
+       <style jsx>{`
         @keyframes pulse-strong {
           0%, 100% {
             transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+            box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
           }
           50% {
             transform: scale(1.05);
-            box-shadow: 0 0 20px 30px rgba(220, 38, 38, 0);
+            box-shadow: 0 0 20px 30px rgba(255, 255, 255, 0);
           }
         }
         .animate-pulse-strong {
@@ -65,18 +80,25 @@ export default function HomePage() {
           }
         }
         .animate-ping-slow {
-          animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+          animation: ping-slow 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
         }
       `}</style>
     </div>
   );
 }
 
-function ActionButton({ icon: Icon, label, onClick }: { icon: React.ElementType, label: string, onClick?: () => void }) {
+function ActionCard({ icon: Icon, title, description, onClick }: { icon: React.ElementType, title: string, description: string, onClick?: () => void }) {
   return (
-    <Button variant="outline" className="flex flex-col items-center justify-center h-24 space-y-2 rounded-lg shadow-md" onClick={onClick}>
-      <Icon className="h-8 w-8 text-secondary" />
-      <span className="text-xs text-center">{label}</span>
-    </Button>
+    <Card className="text-center card-hover cursor-pointer" onClick={onClick}>
+      <CardHeader>
+        <div className="mx-auto bg-secondary rounded-full p-3 w-fit mb-2">
+            <Icon className="h-8 w-8 text-secondary-foreground" />
+        </div>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-muted-foreground text-sm">{description}</p>
+      </CardContent>
+    </Card>
   );
 }

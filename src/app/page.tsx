@@ -48,21 +48,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md animate-in fade-in-0 duration-1000">
-        <Card className="rounded-2xl shadow-2xl">
-          <CardHeader className="space-y-4 text-center p-8">
-            <div className="flex justify-center">
-              <User className="h-16 w-16 text-secondary" />
-            </div>
-            <CardTitle className="text-3xl font-headline">
+    <main className="flex min-h-screen w-full items-center justify-center bg-muted/40 px-4">
+      <div className="w-full max-w-md">
+        <Card className="shadow-lg">
+          <CardHeader className="space-y-1 text-center p-6">
+            <CardTitle className="text-2xl font-bold tracking-tight">
               User Login
             </CardTitle>
             <CardDescription>
               Enter your credentials to access your account.
             </CardDescription>
           </CardHeader>
-          <CardContent className="px-8 space-y-6">
+          <CardContent className="p-6 pt-0 space-y-4">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
@@ -99,23 +96,26 @@ export default function LoginPage() {
                     </FormItem>
                   )}
                 />
-                 <Button type="submit" className="w-full !mt-8 text-lg h-12 font-bold">
+                 <Button type="submit" className="w-full !mt-6">
                   Login
                 </Button>
               </form>
             </Form>
           </CardContent>
-          <CardFooter className="flex-col items-stretch gap-4 px-8 pb-8">
-            <div className="flex justify-between text-sm">
+          <CardFooter className="flex-col items-center gap-4 p-6 pt-0">
+            <div className="text-sm">
                <Link
                   href="#"
-                  className="text-muted-foreground underline hover:text-primary transition-colors"
+                  className="text-sm text-muted-foreground underline-offset-4 hover:underline hover:text-primary"
                 >
                   Forgot Password?
                 </Link>
+            </div>
+             <div className="text-sm text-muted-foreground">
+                Don't have an account?{" "}
                 <Link
                   href="/signup"
-                  className="font-semibold text-primary underline"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Sign Up
                 </Link>

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
-import { FileText, Upload, MapPin, Loader2 } from "lucide-react";
+import { FileText, Upload, MapPin, Loader2, Paperclip } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -50,6 +50,7 @@ const reportSchema = z.object({
 export default function ReportPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
+  const [attachmentName, setAttachmentName] = useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -72,24 +73,24 @@ export default function ReportPage() {
         },
         (error) => {
           console.warn("Could not get location:", error.message);
-          toast({
-            variant: "destructive",
-            title: "Location Error",
-            description: "Could not automatically fetch your location. Please enter it manually if needed.",
-          });
         }
       );
     }
-  }, [form, toast]);
+  }, [form]);
 
   function handleAttachmentChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setAttachmentPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      setAttachmentName(file.name);
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setAttachmentPreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setAttachmentPreview(null);
+      }
       form.setValue("attachment", file);
     }
   }
@@ -98,11 +99,10 @@ export default function ReportPage() {
     setIsSubmitting(true);
     console.log("Report submitted:", values);
     
-    // Simulate API call
     setTimeout(() => {
       setIsSubmitting(false);
       toast({
-        title: "Report Submitted",
+        title: "Report Submitted Successfully",
         description: "Thank you for your feedback. We will review it shortly.",
       });
       router.push("/home");
@@ -110,21 +110,18 @@ export default function ReportPage() {
   }
 
   return (
-    <main className="flex justify-center items-start bg-background p-4 pt-8">
-      <Card className="w-full max-w-lg rounded-2xl shadow-xl">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-2">
-            <FileText className="h-12 w-12 text-secondary" />
-          </div>
-          <CardTitle className="text-2xl font-bold">Report an Incident</CardTitle>
+    <main className="container max-w-2xl py-8">
+      <Card className="w-full shadow-lg">
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold">Submit a Report</CardTitle>
           <CardDescription>
-            Help us improve safety by reporting any issues.
+            Help us improve safety by reporting any issues or providing feedback.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                  <FormField
                   control={form.control}
                   name="name"
@@ -166,10 +163,10 @@ export default function ReportPage() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="incident">Incident</SelectItem>
-                        <SelectItem value="fraud">Fraud</SelectItem>
-                        <SelectItem value="bug">Bug Report</SelectItem>
-                        <SelectItem value="suggestion">Suggestion</SelectItem>
+                        <SelectItem value="incident">Safety Incident</SelectItem>
+                        <SelectItem value="fraud">Fraud or Scam</SelectItem>
+                        <SelectItem value="bug">App Bug</SelectItem>
+                        <SelectItem value="suggestion">Suggestion / Feedback</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -182,11 +179,11 @@ export default function ReportPage() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description / Details</FormLabel>
+                    <FormLabel>Details</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Please provide as much detail as possible."
-                        className="resize-y min-h-[120px]"
+                        placeholder="Please provide as much detail as possible..."
+                        className="resize-y min-h-[140px]"
                         {...field}
                       />
                     </FormControl>
@@ -200,15 +197,15 @@ export default function ReportPage() {
                 name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location</FormLabel>
+                    <FormLabel>Location (Optional)</FormLabel>
                     <div className="relative">
                       <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <FormControl>
-                        <Input placeholder="Latitude, Longitude" {...field} className="pl-10" />
+                        <Input placeholder="Latitude, Longitude or Address" {...field} className="pl-10" />
                       </FormControl>
                     </div>
                     <FormDescription>
-                      Your location is auto-filled for accuracy. You can adjust it if needed.
+                      Your location may be auto-filled. You can adjust it.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -216,15 +213,21 @@ export default function ReportPage() {
               />
 
               <FormItem>
-                 <FormLabel>Attach Photo/Video (Optional)</FormLabel>
+                 <FormLabel>Attach Photo/Video</FormLabel>
                   <FormControl>
-                      <label htmlFor="attachment" className="relative flex items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-muted/80 transition-colors">
+                      <label htmlFor="attachment" className="relative flex items-center justify-center w-full h-36 border-2 border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted transition-colors">
                         {attachmentPreview ? (
                            <Image src={attachmentPreview} alt="Attachment preview" layout="fill" className="object-contain rounded-lg p-2" />
+                        ) : attachmentName ? (
+                          <div className="flex flex-col items-center justify-center text-muted-foreground">
+                            <Paperclip className="h-8 w-8 mb-2" />
+                            <span className="text-sm font-medium">{attachmentName}</span>
+                          </div>
                         ) : (
                           <div className="flex flex-col items-center justify-center text-muted-foreground">
                             <Upload className="h-8 w-8 mb-2" />
                             <span className="text-sm">Click to upload a file</span>
+                            <span className="text-xs">Max size: 10MB</span>
                           </div>
                         )}
                       </label>
@@ -233,7 +236,7 @@ export default function ReportPage() {
               </FormItem>
 
               <div className="flex justify-end gap-4 !mt-8">
-                 <Button type="button" variant="outline" onClick={() => form.reset()} disabled={isSubmitting}>
+                 <Button type="button" variant="ghost" onClick={() => form.reset()} disabled={isSubmitting}>
                   Clear
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>

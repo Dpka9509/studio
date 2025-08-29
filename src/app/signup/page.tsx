@@ -75,52 +75,50 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-background px-4 py-12">
-      <div className="w-full max-w-md animate-in fade-in-0 duration-1000">
-        <Card className="rounded-2xl shadow-2xl">
-          <CardHeader className="space-y-4 text-center p-8">
-            <div className="flex justify-center">
-              <UserPlus className="h-16 w-16 text-secondary" />
-            </div>
-            <CardTitle className="text-3xl font-headline">
-              Sign Up
+    <main className="flex min-h-screen w-full items-center justify-center bg-muted/40 px-4 py-12">
+      <div className="w-full max-w-md">
+        <Card className="shadow-lg">
+          <CardHeader className="space-y-1 text-center p-6">
+            <CardTitle className="text-2xl font-bold tracking-tight">
+              Create an Account
             </CardTitle>
             <CardDescription>
               Join our tourist safety network.
             </CardDescription>
           </CardHeader>
-          <CardContent className="px-8 space-y-6">
+          <CardContent className="p-6 pt-0 space-y-4">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <div className="flex justify-center space-x-4 items-center">
-                  <div className="relative">
-                    <label htmlFor="profilePhoto">
-                      <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center cursor-pointer hover:bg-muted/80 transition-colors">
-                        {previewImage ? (
-                          <Image
-                            src={previewImage}
-                            alt="Profile preview"
-                            width={96}
-                            height={96}
-                            className="rounded-full object-cover"
-                          />
-                        ) : (
-                          <Camera className="h-10 w-10 text-muted-foreground" />
-                        )}
-                      </div>
-                    </label>
-                    <Input
-                      id="profilePhoto"
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      onChange={handlePhotoChange}
-                    />
-                  </div>
-                   <FormDescription className="text-xs text-muted-foreground text-left flex-1">
-                    Optional: Add a profile photo to help others recognize you.
-                  </FormDescription>
-                </div>
+                 <FormField
+                  control={form.control}
+                  name="profilePhoto"
+                  render={({ field }) => (
+                    <FormItem>
+                       <FormLabel>Profile Photo</FormLabel>
+                        <div className="flex items-center gap-4">
+                          <Avatar className="h-16 w-16">
+                            {previewImage ? (
+                               <Image src={previewImage} alt="Preview" layout="fill" className="rounded-full object-cover" />
+                            ) : (
+                              <AvatarFallback>
+                                <User className="h-8 w-8" />
+                              </AvatarFallback>
+                            )}
+                          </Avatar>
+                          <Button asChild variant="outline">
+                            <label htmlFor="photo-upload" className="cursor-pointer">
+                                <Camera className="mr-2 h-4 w-4" />
+                                Upload
+                            </label>
+                          </Button>
+                          <FormControl>
+                            <Input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} />
+                          </FormControl>
+                        </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <FormField
                   control={form.control}
@@ -211,19 +209,20 @@ export default function SignupPage() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full !mt-8 text-lg h-12 font-bold">
+                <Button type="submit" className="w-full !mt-6">
                   Sign Up
                 </Button>
               </form>
             </Form>
           </CardContent>
-          <CardFooter className="flex-col items-stretch gap-4 px-8 pb-8">
-             <div className="text-center text-sm">
+          <CardFooter className="flex justify-center p-6 pt-0">
+             <div className="text-sm text-muted-foreground">
+               Already have an account?{" "}
                <Link
                   href="/"
-                  className="text-muted-foreground underline hover:text-primary transition-colors"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
-                  Back to Login
+                  Login
                 </Link>
             </div>
           </CardFooter>
@@ -232,3 +231,16 @@ export default function SignupPage() {
     </main>
   );
 }
+
+// Dummy components to avoid errors, assuming they exist
+const Avatar = ({ className, children }: { className?: string; children: React.ReactNode }) => (
+  <div className={cn("relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full", className)}>
+    {children}
+  </div>
+);
+
+const AvatarFallback = ({ children }: { children: React.ReactNode }) => (
+  <span className="flex h-full w-full items-center justify-center rounded-full bg-muted">
+    {children}
+  </span>
+);

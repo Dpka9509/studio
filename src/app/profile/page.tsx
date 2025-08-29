@@ -2,9 +2,9 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { User, Edit, Lock, Bell, Globe, LogOut } from "lucide-react";
+import { User, Edit, Lock, Bell, Globe, LogOut, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -12,36 +12,43 @@ export default function ProfilePage() {
   const router = useRouter();
 
   const handleLogout = () => {
-    // In a real app, you'd handle clearing session/token here
     console.log("User logged out");
     router.push("/");
   };
 
   return (
-    <div className="flex justify-center items-start min-h-screen bg-background p-4 pt-8">
-      <Card className="w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
-        <CardHeader className="text-center bg-muted/30 p-6">
-          <div className="flex justify-center mb-4">
-            <Avatar className="w-28 h-28 border-4 border-background shadow-md">
-              <AvatarImage src="https://picsum.photos/200" alt="User profile photo" data-ai-hint="person face" />
-              <AvatarFallback>
-                <User className="w-12 h-12" />
-              </AvatarFallback>
-            </Avatar>
-          </div>
-          <CardTitle className="text-2xl font-bold">John Doe</CardTitle>
+    <div className="container max-w-2xl py-8">
+      <div className="flex flex-col items-center gap-4 mb-8">
+        <Avatar className="w-24 h-24 border-4 border-background shadow-lg">
+          <AvatarImage src="https://picsum.photos/200" alt="User profile photo" data-ai-hint="person face" />
+          <AvatarFallback>
+            <User className="w-10 h-10" />
+          </AvatarFallback>
+        </Avatar>
+        <div className="text-center">
+          <h1 className="text-2xl font-bold">John Doe</h1>
           <p className="text-muted-foreground">john.doe@example.com</p>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-6 space-y-2">
-          <ProfileButton icon={Edit} label="Edit Profile" />
+        </div>
+        <Button size="sm">
+          <Edit className="mr-2 h-4 w-4" />
+          Edit Profile
+        </Button>
+      </div>
+
+      <Card>
+        <CardContent className="p-2">
           <ProfileButton icon={Lock} label="Change Password" />
-          <Separator className="my-3" />
+          <Separator />
           <ProfileButton icon={Bell} label="Notification Settings" />
           <ProfileButton icon={Globe} label="Language Preferences" />
-          <Separator className="my-3" />
+        </CardContent>
+      </Card>
+      
+      <Card className="mt-4">
+        <CardContent className="p-2">
            <Button
-            variant="destructive"
-            className="w-full justify-start text-base h-12"
+            variant="ghost"
+            className="w-full justify-start text-base h-12 text-red-500 hover:text-red-600 hover:bg-red-50"
             onClick={handleLogout}
           >
             <LogOut className="mr-3 h-5 w-5" />
@@ -55,9 +62,12 @@ export default function ProfilePage() {
 
 function ProfileButton({ icon: Icon, label }: { icon: React.ElementType, label: string }) {
   return (
-    <Button variant="ghost" className="w-full justify-start text-base h-12">
-      <Icon className="mr-3 h-5 w-5 text-muted-foreground" />
-      <span>{label}</span>
+    <Button variant="ghost" className="w-full justify-between text-base h-14 px-4">
+      <div className="flex items-center">
+        <Icon className="mr-4 h-6 w-6 text-muted-foreground" />
+        <span>{label}</span>
+      </div>
+      <ChevronRight className="h-5 w-5 text-muted-foreground" />
     </Button>
   );
 }
