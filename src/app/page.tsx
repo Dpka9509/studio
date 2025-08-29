@@ -111,7 +111,7 @@ export default function LoginPage() {
                   Forgot Password?
                 </Link>
                 <Link
-                  href="#"
+                  href="/register"
                   className="font-semibold text-primary underline"
                 >
                   Register
