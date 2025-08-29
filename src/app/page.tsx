@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { Compass } from "lucide-react";
+import { User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -50,13 +50,13 @@ export default function LoginPage() {
         <Card className="rounded-2xl shadow-2xl">
           <CardHeader className="space-y-4 text-center p-8">
             <div className="flex justify-center">
-              <Compass className="h-16 w-16 text-secondary" />
+              <User className="h-16 w-16 text-secondary" />
             </div>
             <CardTitle className="text-3xl font-headline">
-              Safe Passage Login
+              User Login
             </CardTitle>
             <CardDescription>
-              Your trusted companion for safer travels.
+              Enter your credentials to access your account.
             </CardDescription>
           </CardHeader>
           <CardContent className="px-8 space-y-6">

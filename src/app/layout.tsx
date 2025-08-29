@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Safe Passage Login',
-  description: 'Login to your Safe Passage account.',
+  title: 'User Login',
+  description: 'Login to your account.',
 };
 
 export default function RootLayout({
