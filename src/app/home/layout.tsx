@@ -20,7 +20,7 @@ export default function HomeLayout({
 
   return (
     <div className="flex flex-col min-h-screen">
-      <main className="flex-1 pb-20">{children}</main>
+      <main className="flex-1 pb-20 bg-muted/20">{children}</main>
       <footer className="fixed bottom-0 left-0 right-0 bg-background border-t">
         <nav className="flex justify-around items-center h-16">
           {navItems.map((item) => (
