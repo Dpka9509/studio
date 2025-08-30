@@ -6,9 +6,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { UserPlus, Camera, Eye, EyeOff, Phone, Briefcase } from "lucide-react";
+import { UserPlus, Camera, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { auth, db, storage } from "@/lib/firebase";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,13 +33,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 const registerSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email({ message: "Please enter a valid email address." }),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
-  profilePhoto: z.any().refine((file) => file, { message: "Profile photo is required." }),
+  profilePhoto: z.instanceof(File, { message: "Profile photo is required." }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -46,6 +51,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const router = useRouter();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -69,10 +75,45 @@ export default function RegisterPage() {
     }
   }
 
-  function onSubmit(values: z.infer<typeof registerSchema>) {
-    console.log("Staff Registration submitted with:", values);
-    // In a real application, you'd handle form submission here.
-    router.push("/home");
+  async function onSubmit(values: z.infer<typeof registerSchema>) {
+    form.formState.isSubmitting = true;
+    try {
+      // 1. Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      // 2. Upload profile photo to Firebase Storage
+      const photoRef = ref(storage, `profilePhotos/staff/${user.uid}/${values.profilePhoto.name}`);
+      await uploadBytes(photoRef, values.profilePhoto);
+      const photoURL = await getDownloadURL(photoRef);
+
+      // 3. Save user info to Firestore with 'staff' role
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        name: values.name,
+        email: values.email,
+        photoURL: photoURL,
+        role: "staff", // Assign staff role
+        createdAt: new Date(),
+      });
+
+      toast({
+        title: "Staff Account Created",
+        description: "Your staff account has been successfully created.",
+      });
+      
+      router.push("/admin");
+
+    } catch (error: any) {
+      console.error("Staff registration failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    } finally {
+        form.formState.isSubmitting = false;
+    }
   }
 
   return (
@@ -123,6 +164,7 @@ export default function RegisterPage() {
                               className="hidden"
                               accept="image/*"
                               onChange={handlePhotoChange}
+                              disabled={form.formState.isSubmitting}
                             />
                            </FormControl>
                         </div>
@@ -143,7 +185,7 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel>Full Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="John Doe" {...field} />
+                        <Input placeholder="John Doe" {...field} disabled={form.formState.isSubmitting} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -160,6 +202,7 @@ export default function RegisterPage() {
                           type="email"
                           placeholder="staff.member@example.com"
                           {...field}
+                          disabled={form.formState.isSubmitting}
                         />
                       </FormControl>
                       <FormMessage />
@@ -178,6 +221,7 @@ export default function RegisterPage() {
                             type={showPassword ? "text" : "password"}
                             placeholder="••••••••"
                             {...field}
+                            disabled={form.formState.isSubmitting}
                           />
                           <Button
                             type="button"
@@ -209,6 +253,7 @@ export default function RegisterPage() {
                             type={showConfirmPassword ? "text" : "password"}
                             placeholder="••••••••"
                             {...field}
+                            disabled={form.formState.isSubmitting}
                           />
                           <Button
                             type="button"
@@ -225,8 +270,8 @@ export default function RegisterPage() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full !mt-8 text-lg h-12 font-bold">
-                  Register Staff
+                <Button type="submit" className="w-full !mt-8 text-lg h-12 font-bold" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Registering..." : "Register Staff"}
                 </Button>
               </form>
             </Form>

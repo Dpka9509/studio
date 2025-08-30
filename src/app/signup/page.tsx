@@ -6,9 +6,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { UserPlus, Camera, Eye, EyeOff, User, Phone } from "lucide-react";
+import { Camera, Eye, EyeOff, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { auth, db, storage } from "@/lib/firebase";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +33,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "@/hooks/use-location";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -39,7 +43,7 @@ const signupSchema = z.object({
   phone: z.string().min(1, "Phone number is required"),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
-  profilePhoto: z.any().refine((file) => file, { message: "Profile photo is required." }),
+  profilePhoto: z.instanceof(File, { message: "Profile photo is required." }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -51,6 +55,7 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const router = useRouter();
   const { requestPermission } = useLocation();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
@@ -75,11 +80,47 @@ export default function SignupPage() {
     }
   }
 
-  function onSubmit(values: z.infer<typeof signupSchema>) {
-    console.log("Signup submitted with:", values);
-    // In a real application, you'd handle form submission here.
-    requestPermission();
-    router.push("/home");
+  async function onSubmit(values: z.infer<typeof signupSchema>) {
+    form.formState.isSubmitting = true;
+    try {
+      // 1. Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      // 2. Upload profile photo to Firebase Storage
+      const photoRef = ref(storage, `profilePhotos/${user.uid}/${values.profilePhoto.name}`);
+      await uploadBytes(photoRef, values.profilePhoto);
+      const photoURL = await getDownloadURL(photoRef);
+
+      // 3. Save user info to Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        photoURL: photoURL,
+        role: "user", // Assign a default role
+        createdAt: new Date(),
+      });
+
+      toast({
+        title: "Account Created",
+        description: "Your account has been successfully created.",
+      });
+      
+      requestPermission();
+      router.push("/home");
+
+    } catch (error: any) {
+      console.error("Signup failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Signup Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    } finally {
+        form.formState.isSubmitting = false;
+    }
   }
 
   return (
@@ -113,14 +154,14 @@ export default function SignupPage() {
                               </AvatarFallback>
                             )}
                           </Avatar>
-                          <Button asChild variant="outline">
+                          <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
                             <label htmlFor="photo-upload" className="cursor-pointer">
                                 <Camera className="mr-2 h-4 w-4" />
                                 Upload
                             </label>
                           </Button>
                           <FormControl>
-                            <Input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} />
+                            <Input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} disabled={form.formState.isSubmitting} />
                           </FormControl>
                         </div>
                       <FormMessage />
@@ -135,7 +176,7 @@ export default function SignupPage() {
                     <FormItem>
                       <FormLabel>Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Your Name" {...field} />
+                        <Input placeholder="Your Name" {...field} disabled={form.formState.isSubmitting} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -152,6 +193,7 @@ export default function SignupPage() {
                           type="email"
                           placeholder="your.email@example.com"
                           {...field}
+                          disabled={form.formState.isSubmitting}
                         />
                       </FormControl>
                       <FormMessage />
@@ -167,7 +209,7 @@ export default function SignupPage() {
                       <FormControl>
                          <div className="relative">
                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                           <Input type="tel" placeholder="Your contact number" {...field} className="pl-10" />
+                           <Input type="tel" placeholder="Your contact number" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -186,6 +228,7 @@ export default function SignupPage() {
                             type={showPassword ? "text" : "password"}
                             placeholder="••••••••"
                             {...field}
+                            disabled={form.formState.isSubmitting}
                           />
                           <Button
                             type="button"
@@ -217,6 +260,7 @@ export default function SignupPage() {
                             type={showConfirmPassword ? "text" : "password"}
                             placeholder="••••••••"
                             {...field}
+                            disabled={form.formState.isSubmitting}
                           />
                           <Button
                             type="button"
@@ -233,8 +277,8 @@ export default function SignupPage() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full !mt-6">
-                  Sign Up
+                <Button type="submit" className="w-full !mt-6" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Signing up..." : "Sign Up"}
                 </Button>
               </form>
             </Form>

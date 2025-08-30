@@ -5,8 +5,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { User } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +38,7 @@ const loginSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const { requestPermission } = useLocation();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -45,11 +48,23 @@ export default function LoginPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof loginSchema>) {
-    console.log("Login submitted with:", values);
-    // In a real application, you'd make an API call here.
-    requestPermission();
-    router.push("/home");
+  async function onSubmit(values: z.infer<typeof loginSchema>) {
+    try {
+      await signInWithEmailAndPassword(auth, values.email, values.password);
+      toast({
+        title: "Login Successful",
+        description: "Welcome back!",
+      });
+      requestPermission();
+      router.push("/home");
+    } catch (error: any) {
+      console.error("Login failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    }
   }
 
   return (
@@ -78,6 +93,7 @@ export default function LoginPage() {
                           type="email"
                           placeholder="your.email@example.com"
                           {...field}
+                          disabled={form.formState.isSubmitting}
                         />
                       </FormControl>
                       <FormMessage />
@@ -95,14 +111,15 @@ export default function LoginPage() {
                           type="password"
                           placeholder="••••••••"
                           {...field}
+                          disabled={form.formState.isSubmitting}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                 <Button type="submit" className="w-full !mt-6" variant="secondary">
-                  Login
+                 <Button type="submit" className="w-full !mt-6" variant="secondary" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Logging in..." : "Login"}
                 </Button>
               </form>
             </Form>

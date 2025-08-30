@@ -5,8 +5,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { User } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +36,7 @@ const loginSchema = z.object({
 
 export default function StaffLoginPage() {
   const router = useRouter();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -43,10 +46,24 @@ export default function StaffLoginPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof loginSchema>) {
-    console.log("Staff Login submitted with:", values);
-    // In a real application, you'd make an API call here.
-    router.push("/admin");
+  async function onSubmit(values: z.infer<typeof loginSchema>) {
+     try {
+      await signInWithEmailAndPassword(auth, values.email, values.password);
+      // Here you might also want to check if the user has a 'staff' role in Firestore.
+      // For this example, we'll assume any login here is for a staff member.
+      toast({
+        title: "Staff Login Successful",
+        description: "Welcome to the Staff Panel.",
+      });
+      router.push("/admin");
+    } catch (error: any) {
+      console.error("Staff Login failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message || "Please check your credentials.",
+      });
+    }
   }
 
   return (
@@ -75,6 +92,7 @@ export default function StaffLoginPage() {
                           type="email"
                           placeholder="your.email@example.com"
                           {...field}
+                          disabled={form.formState.isSubmitting}
                         />
                       </FormControl>
                       <FormMessage />
@@ -92,14 +110,15 @@ export default function StaffLoginPage() {
                           type="password"
                           placeholder="••••••••"
                           {...field}
+                          disabled={form.formState.isSubmitting}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                 <Button type="submit" className="w-full !mt-6" variant="secondary">
-                  Login
+                 <Button type="submit" className="w-full !mt-6" variant="secondary" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Logging in..." : "Login"}
                 </Button>
               </form>
             </Form>

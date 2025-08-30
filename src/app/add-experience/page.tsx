@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Star, Upload, Image as ImageIcon, Send, User } from "lucide-react";
+import { Star, Upload, Send, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,7 +13,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter
 } from "@/components/ui/card";
 import {
   Form,
@@ -30,13 +29,15 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
+import { auth, db, storage } from "@/lib/firebase";
+import { addDoc, collection, serverTimestamp, updateDoc, doc, arrayUnion } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const experienceSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
   description: z.string().min(20, "Description must be at least 20 characters."),
   rating: z.number().min(1, "Please provide a rating.").max(5),
-  media: z.any().optional(),
+  media: z.instanceof(File).optional(),
 });
 
 const initialReviews = [
@@ -65,6 +66,9 @@ const initialReviews = [
       timestamp: "1 day ago",
     },
 ];
+
+// This is a placeholder for a real experience ID when viewing a specific one.
+const CURRENT_EXPERIENCE_ID = "placeholder-experience-id"; 
 
 export default function AddExperiencePage() {
   const [rating, setRating] = useState(0);
@@ -107,40 +111,105 @@ export default function AddExperiencePage() {
     }
   };
 
-  function onSubmit(values: z.infer<typeof experienceSchema>) {
-    console.log("Experience submitted:", values);
-    toast({
-      title: "Experience Shared",
-      description: "Thank you for helping keep the community safe!",
-    });
-    form.reset();
-    setRating(0);
-    setMediaPreview(null);
-  }
-
-  const handleReviewSubmit = () => {
-    if (newReview.trim() === "") {
+  async function onSubmit(values: z.infer<typeof experienceSchema>) {
+    const user = auth.currentUser;
+    if (!user) {
         toast({
             variant: "destructive",
-            title: "Empty Review",
-            description: "Please write a comment before submitting."
-        })
+            title: "Not Authenticated",
+            description: "You must be logged in to share an experience.",
+        });
         return;
     }
-    const newReviewObject = {
-      id: Date.now(),
-      author: "John Doe", // Placeholder for logged-in user
-      avatarUrl: `https://picsum.photos/100?random=${Date.now()}`,
-      avatarHint: "person face",
-      comment: newReview,
-      timestamp: "Just now",
-    };
-    setReviews([newReviewObject, ...reviews]);
-    setNewReview("");
-    toast({
-        title: "Review Submitted",
-        description: "Thank you for your feedback!",
-    });
+
+    try {
+        let mediaUrl: string | null = null;
+        if (values.media) {
+            const mediaRef = ref(storage, `experiences/${user.uid}/${Date.now()}_${values.media.name}`);
+            await uploadBytes(mediaRef, values.media);
+            mediaUrl = await getDownloadURL(mediaRef);
+        }
+
+        await addDoc(collection(db, "experiences"), {
+            authorId: user.uid,
+            authorName: user.displayName || "Anonymous",
+            authorAvatar: user.photoURL || "",
+            title: values.title,
+            description: values.description,
+            rating: values.rating,
+            mediaUrl: mediaUrl,
+            createdAt: serverTimestamp(),
+            likes: 0,
+            comments: [],
+        });
+
+        toast({
+            title: "Experience Shared",
+            description: "Thank you for helping keep the community safe!",
+        });
+        form.reset();
+        setRating(0);
+        setMediaPreview(null);
+    } catch (error: any) {
+        console.error("Error sharing experience:", error);
+        toast({
+            variant: "destructive",
+            title: "Submission Error",
+            description: error.message || "Could not share your experience.",
+        });
+    }
+  }
+
+  const handleReviewSubmit = async () => {
+    const user = auth.currentUser;
+    if (!user) {
+        toast({ variant: "destructive", title: "Not Authenticated" });
+        return;
+    }
+    if (newReview.trim() === "") {
+        toast({ variant: "destructive", title: "Empty Review" });
+        return;
+    }
+
+    try {
+        const experienceRef = doc(db, "experiences", CURRENT_EXPERIENCE_ID);
+        const reviewObject = {
+            authorId: user.uid,
+            authorName: user.displayName || "Anonymous",
+            authorAvatar: user.photoURL || "",
+            comment: newReview,
+            timestamp: serverTimestamp(),
+        };
+
+        await updateDoc(experienceRef, {
+            comments: arrayUnion(reviewObject)
+        });
+
+        // This is a local update for immediate feedback. In a real app, you'd re-fetch the data.
+        setReviews([
+            { 
+                id: Date.now(), 
+                author: reviewObject.authorName, 
+                avatarUrl: reviewObject.authorAvatar,
+                avatarHint: "person face",
+                comment: reviewObject.comment,
+                timestamp: "Just now"
+            }, 
+            ...reviews
+        ]);
+        setNewReview("");
+        toast({
+            title: "Review Submitted",
+            description: "Thank you for your feedback!",
+        });
+    } catch (error: any) {
+        console.error("Error submitting review:", error);
+        toast({
+            variant: "destructive",
+            title: "Review Error",
+            description: "Could not submit your review. This is a demo card.",
+        });
+    }
   }
 
   return (
@@ -162,7 +231,7 @@ export default function AddExperiencePage() {
                   <FormItem>
                     <FormLabel>Title</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., 'Unsafe alley at night' or 'Helpful police officer'" {...field} />
+                      <Input placeholder="e.g., 'Unsafe alley at night' or 'Helpful police officer'" {...field} disabled={form.formState.isSubmitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -180,6 +249,7 @@ export default function AddExperiencePage() {
                         placeholder="Share the details of your experience..."
                         className="resize-y min-h-[120px]"
                         {...field}
+                        disabled={form.formState.isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -205,10 +275,11 @@ export default function AddExperiencePage() {
                                 "w-8 h-8 cursor-pointer transition-colors",
                                 (hoverRating >= star || rating >= star)
                                   ? "text-yellow-400 fill-yellow-400"
-                                  : "text-muted-foreground"
+                                  : "text-muted-foreground",
+                                form.formState.isSubmitting && "cursor-not-allowed"
                               )}
-                              onClick={() => handleRatingClick(star)}
-                              onMouseEnter={() => setHoverRating(star)}
+                              onClick={() => !form.formState.isSubmitting && handleRatingClick(star)}
+                              onMouseEnter={() => !form.formState.isSubmitting && setHoverRating(star)}
                             />
                           ))}
                         </div>
@@ -221,7 +292,10 @@ export default function AddExperiencePage() {
                <FormItem>
                  <FormLabel>Upload Photo</FormLabel>
                   <FormControl>
-                      <label htmlFor="media-upload" className="relative flex items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted transition-colors">
+                      <label htmlFor="media-upload" className={cn(
+                          "relative flex items-center justify-center w-full h-48 border-2 border-dashed rounded-lg bg-muted/50 transition-colors",
+                          !form.formState.isSubmitting && "cursor-pointer hover:bg-muted"
+                      )}>
                         {mediaPreview ? (
                            <Image src={mediaPreview} alt="Media preview" layout="fill" className="object-contain rounded-lg p-2" />
                         ) : (
@@ -233,12 +307,12 @@ export default function AddExperiencePage() {
                         )}
                       </label>
                   </FormControl>
-                  <Input id="media-upload" type="file" className="hidden" accept="image/*" onChange={handleMediaChange} />
+                  <Input id="media-upload" type="file" className="hidden" accept="image/*" onChange={handleMediaChange} disabled={form.formState.isSubmitting}/>
               </FormItem>
               
-              <Button type="submit" className="w-full h-12 text-lg">
+              <Button type="submit" className="w-full h-12 text-lg" disabled={form.formState.isSubmitting}>
                 <Send className="mr-2 h-5 w-5" />
-                Submit Experience
+                {form.formState.isSubmitting ? "Submitting..." : "Submit Experience"}
               </Button>
             </form>
           </Form>
@@ -284,5 +358,3 @@ export default function AddExperiencePage() {
     </main>
   );
 }
-
-    
