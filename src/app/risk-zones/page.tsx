@@ -6,14 +6,64 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import Image from 'next/image';
-import { MapPin, Loader2, Bell } from "lucide-react";
+import { MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GoogleMap, useJsApiLoader, Marker, Polygon } from '@react-google-maps/api';
 
 type RiskLevel = "high" | "moderate" | "low";
 
+const containerStyle = {
+  width: '100%',
+  height: '100%'
+};
+
+const riskZones = {
+    high: [
+        { lat: 34.05, lng: -118.25 },
+        { lat: 34.06, lng: -118.25 },
+        { lat: 34.06, lng: -118.24 },
+        { lat: 34.05, lng: -118.24 },
+    ],
+    moderate: [
+        { lat: 34.04, lng: -118.26 },
+        { lat: 34.05, lng: -118.26 },
+        { lat: 34.05, lng: -118.25 },
+        { lat: 34.04, lng: -118.25 },
+    ],
+    low: [
+        { lat: 34.06, lng: -118.26 },
+        { lat: 34.07, lng: -118.26 },
+        { lat: 34.07, lng: -118.25 },
+        { lat: 34.06, lng: -118.25 },
+    ]
+}
+
+const zoneOptions = {
+    high: {
+        fillColor: "red",
+        strokeColor: "red",
+        fillOpacity: 0.2,
+        strokeOpacity: 0.5,
+        strokeWeight: 2,
+    },
+    moderate: {
+        fillColor: "yellow",
+        strokeColor: "yellow",
+        fillOpacity: 0.2,
+        strokeOpacity: 0.5,
+        strokeWeight: 2,
+    },
+    low: {
+        fillColor: "green",
+        strokeColor: "green",
+        fillOpacity: 0.2,
+        strokeOpacity: 0.5,
+        strokeWeight: 2,
+    }
+}
+
 export default function RiskZonesPage() {
-  const [location, setLocation] = useState<string | null>(null);
+  const [location, setLocation] = useState<{lat: number, lng: number} | null>(null);
   const [isLocating, setIsLocating] = useState(true);
   const [notifications, setNotifications] = useState({
     high: true,
@@ -22,12 +72,17 @@ export default function RiskZonesPage() {
   });
   const { toast } = useToast();
 
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
+  })
+
   useEffect(() => {
-    if ("geolocation" in navigator) {
+    if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
-          setLocation(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+          setLocation({lat: latitude, lng: longitude});
           setIsLocating(false);
         },
         (error) => {
@@ -74,11 +129,18 @@ export default function RiskZonesPage() {
         </CardHeader>
         <CardContent>
           <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-muted">
-            <Image src="https://picsum.photos/seed/map/1200/800" alt="Map of risk zones" layout="fill" objectFit="cover" data-ai-hint="map city" />
-             <div className="absolute inset-0 bg-red-500/20" style={{clipPath: 'polygon(20% 15%, 40% 10%, 55% 30%, 45% 45%, 25% 35%)'}}></div>
-             <div className="absolute inset-0 bg-yellow-500/20" style={{clipPath: 'polygon(60% 40%, 85% 35%, 90% 60%, 70% 70%, 55% 55%)'}}></div>
-             <div className="absolute inset-0 bg-green-500/10" style={{clipPath: 'polygon(5% 70%, 30% 65%, 40% 85%, 15% 95%)'}}></div>
-            {location && <div className="absolute w-4 h-4 bg-blue-500 rounded-full border-2 border-white" style={{top: '50%', left: '50%', transform: 'translate(-50%, -50%)'}}></div>}
+             {isLoaded ? (
+                <GoogleMap
+                    mapContainerStyle={containerStyle}
+                    center={location || { lat: 34.0522, lng: -118.2437 }} // Default to LA
+                    zoom={13}
+                >
+                    {location && <Marker position={location} />}
+                    <Polygon paths={riskZones.high} options={zoneOptions.high} />
+                    <Polygon paths={riskZones.moderate} options={zoneOptions.moderate} />
+                    <Polygon paths={riskZones.low} options={zoneOptions.low} />
+                </GoogleMap>
+             ) : <Loader2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-10 animate-spin text-primary" />}
           </div>
            <div className="flex items-center justify-center space-x-2 bg-muted p-3 rounded-lg mt-4">
               <MapPin className="h-5 w-5 text-muted-foreground" />
@@ -88,7 +150,7 @@ export default function RiskZonesPage() {
                       <span>Fetching your location...</span>
                   </div>
               ) : location ? (
-                   <span className="font-mono text-foreground">{location}</span>
+                   <span className="font-mono text-foreground">{location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
               ) : (
                   <span className="text-red-500">Location not available</span>
               )}
