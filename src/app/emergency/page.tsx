@@ -42,10 +42,10 @@ export default function EmergencyPage() {
           "max-w-xl mb-8 border-yellow-200 bg-yellow-50 text-yellow-800 [&>svg]:text-yellow-600",
           isAlertActive && "border-red-200 bg-red-50 text-red-800 [&>svg]:text-red-600"
         )}>
-        {isAlertActive ? <BellOff className="h-4 w-4" /> : <Info className="h-4 w-4" />}
-        <AlertTitle>{isAlertActive ? "Alert is Active" : "For Demonstration Purposes Only"}</AlertTitle>
+        {isAlertActive ? <BellRing className="h-4 w-4" /> : <Info className="h-4 w-4" />}
+        <AlertTitle>{isAlertActive ? "Emergency Alert is Active" : "For Demonstration Purposes Only"}</AlertTitle>
         <AlertDescription>
-         {isAlertActive ? "Press the button below to cancel the alert." : "This is a demo. Pressing the button will not contact emergency services."}
+         {isAlertActive ? "Help is on the way. Your location has been sent to the authorities. Press the button below to cancel." : "This is a demo. Pressing the button will not contact emergency services."}
         </AlertDescription>
       </Alert>
 
