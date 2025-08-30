@@ -54,12 +54,6 @@ export default function HomePage() {
           description="Share a safety tip or experience with the community."
           onClick={() => router.push('/add-experience')}
         />
-        <ActionCard
-          icon={Phone}
-          title="Emergency Call"
-          description="Immediately call emergency services."
-          onClick={() => window.location.href = 'tel:911'}
-        />
       </div>
 
        <div className="mt-16 text-center">
