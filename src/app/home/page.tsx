@@ -1,73 +1,92 @@
 
 "use client";
 
-import { FileText, LifeBuoy, ShieldQuestion, AlertTriangle, PlusCircle, ShieldCheck } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Mic, Phone, ShieldAlert, FileText, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function HomePage() {
   const router = useRouter();
-  
+
   return (
-    <div className="container max-w-4xl py-4">
-      <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
-          Welcome, stay safe!
-        </h1>
-        <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed mt-2">
-          Your personal safety companion.
-        </p>
-      </div>
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] bg-background p-4">
+      <div className="grid grid-cols-3 grid-rows-3 gap-8 w-full max-w-xs aspect-square">
+        
+        {/* Empty cells for diamond shape */}
+        <div className="col-start-1 row-start-1"></div>
+        <div className="col-start-3 row-start-1"></div>
+        <div className="col-start-1 row-start-3"></div>
+        <div className="col-start-3 row-start-3"></div>
+        
+        {/* Top Button: Report */}
+        <div className="col-start-2 row-start-1 flex flex-col items-center justify-center">
+            <ActionButton 
+                icon={FileText} 
+                label="Report"
+                onClick={() => router.push('/report')}
+                aria-label="Report an incident"
+            />
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <ActionCard
-          icon={AlertTriangle}
-          title="Risk Zones"
-          description="View local risk zones and manage notifications."
-          onClick={() => router.push('/risk-zones')}
-        />
-        <ActionCard
-          icon={FileText}
-          title="Report Incident"
-          description="File a detailed report for any incident you encounter."
-          onClick={() => router.push('/report')}
-        />
-        <ActionCard
-          icon={LifeBuoy}
-          title="Safety Tips"
-          description="Browse essential tips to stay safe during your travels."
-          onClick={() => router.push('/safety-tips')}
-        />
-         <ActionCard
-          icon={PlusCircle}
-          title="Add Your Experience"
-          description="Share a safety tip or experience with the community."
-          onClick={() => router.push('/add-experience')}
-        />
-        <ActionCard
-          icon={ShieldCheck}
-          title="Simulate Safety Check"
-          description="See what a safety check notification looks like."
-          onClick={() => router.push('/safety-check')}
-        />
-      </div>
+        {/* Left Button: Microphone */}
+        <div className="col-start-1 row-start-2 flex flex-col items-center justify-center">
+            <ActionButton 
+                icon={Mic} 
+                label="Microphone"
+                aria-label="Use voice assistant"
+            />
+        </div>
 
+        {/* Center Button: Active */}
+        <div className="col-start-2 row-start-2 flex items-center justify-center">
+             <button
+                className={cn(
+                    "flex flex-col items-center justify-center w-32 h-32 rounded-full text-white font-bold shadow-lg transition-transform hover:scale-105",
+                    "bg-orange-500 hover:bg-orange-600"
+                )}
+                aria-label="Activate safety mode"
+             >
+                <Play className="w-10 h-10 mb-1" />
+                <span className="text-lg">Active</span>
+             </button>
+        </div>
+
+        {/* Right Button: Calling */}
+        <div className="col-start-3 row-start-2 flex flex-col items-center justify-center">
+            <ActionButton 
+                icon={Phone} 
+                label="Calling"
+                onClick={() => window.location.href = 'tel:112'}
+                aria-label="Make an emergency call"
+            />
+        </div>
+
+        {/* Bottom Button: Panic */}
+        <div className="col-start-2 row-start-3 flex flex-col items-center justify-center">
+            <ActionButton 
+                icon={ShieldAlert} 
+                label="Panic"
+                onClick={() => router.push('/emergency')}
+                aria-label="Activate panic button"
+            />
+        </div>
+
+      </div>
     </div>
   );
 }
 
-function ActionCard({ icon: Icon, title, description, onClick }: { icon: React.ElementType, title: string, description: string, onClick?: () => void }) {
+function ActionButton({ icon: Icon, label, onClick, ...props }: { icon: React.ElementType, label: string, onClick?: () => void, 'aria-label': string }) {
   return (
-    <Card className="text-center card-hover cursor-pointer bg-card" onClick={onClick}>
-      <CardHeader>
-        <div className="mx-auto bg-secondary rounded-full p-4 w-fit mb-4">
-            <Icon className="h-10 w-10 text-secondary-foreground" />
-        </div>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-muted-foreground">{description}</p>
-      </CardContent>
-    </Card>
+    <button
+        onClick={onClick}
+        className="flex flex-col items-center justify-center space-y-2 text-center w-24 h-24"
+        {...props}
+    >
+      <div className="flex items-center justify-center w-16 h-16 bg-secondary text-secondary-foreground rounded-full shadow-md transition-transform hover:scale-105 hover:bg-secondary/90">
+        <Icon className="h-8 w-8" />
+      </div>
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
+    </button>
   );
 }
