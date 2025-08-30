@@ -1,0 +1,149 @@
+
+"use client";
+
+import { useEffect, useState, ReactNode } from 'react';
+import { useAuthState } from 'react-firebase-hooks/auth';
+import { useRouter } from 'next/navigation';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
+import { Loader2, User, Users, LayoutDashboard, LogOut } from 'lucide-react';
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  const [user, loading] = useAuthState(auth);
+  const router = useRouter();
+  const [isStaff, setIsStaff] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const verifyRole = async () => {
+      if (loading) return;
+      if (!user) {
+        router.replace('/home'); // Redirect to user login if not authenticated
+        return;
+      }
+
+      try {
+        const userDocRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists() && userDoc.data().role === 'staff') {
+          setIsStaff(true);
+        } else {
+          toast({
+            variant: "destructive",
+            title: "Access Denied",
+            description: "You do not have permission to view this page.",
+          });
+          router.replace('/home'); // Redirect if not staff
+        }
+      } catch (error) {
+        console.error("Error verifying staff role:", error);
+        router.replace('/home'); // Redirect on error
+      } finally {
+        setIsVerifying(false);
+      }
+    };
+
+    verifyRole();
+  }, [user, loading, router, toast]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    toast({ title: "Logged Out" });
+    router.push("/");
+  };
+
+  if (isVerifying) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+        <p className="ml-4">Verifying access...</p>
+      </div>
+    );
+  }
+
+  if (!isStaff) {
+    return null; // Render nothing while redirecting
+  }
+  
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen bg-muted/40">
+        <Sidebar>
+          <SidebarHeader className="p-4">
+            <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-primary text-primary-foreground">
+                    <User className="h-6 w-6"/>
+                </div>
+                <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+                    <span className="font-semibold text-lg">Admin Panel</span>
+                    <span className="text-sm text-muted-foreground">Staff Dashboard</span>
+                </div>
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+             <AdminSidebarMenu />
+          </SidebarContent>
+          <SidebarFooter>
+            <SidebarMenu>
+               <SidebarMenuItem>
+                  <button onClick={handleLogout} className="w-full">
+                      <SidebarMenuButton tooltip="Logout">
+                          <LogOut />
+                          <span className="group-data-[collapsible=icon]:hidden">Logout</span>
+                      </SidebarMenuButton>
+                  </button>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <Link href="/profile" className="w-full">
+                    <SidebarMenuButton>
+                      <Avatar className="size-9">
+                        <AvatarImage src={user?.photoURL ?? "https://picsum.photos/100"} />
+                        <AvatarFallback>{user?.displayName?.charAt(0) ?? "A"}</AvatarFallback>
+                      </Avatar>
+                       <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
+                           <span className="font-semibold">{user?.displayName}</span>
+                           <span className="text-xs text-muted-foreground">Staff Member</span>
+                       </div>
+                    </SidebarMenuButton>
+                 </Link>
+               </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
+        <main className="flex-1 md:ml-[var(--sidebar-width-icon)] p-4 sm:p-6">
+            {children}
+        </main>
+      </div>
+    </SidebarProvider>
+  );
+}
+
+function AdminSidebarMenu() {
+    const pathname = usePathname();
+    const navItems = [
+      { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
+      { href: "/admin/users", icon: Users, label: "User Management" },
+    ];
+    
+    return (
+       <SidebarMenu>
+          {navItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+                <Link href={item.href} className="w-full">
+                    <SidebarMenuButton isActive={pathname === item.href} tooltip={item.label}>
+                        <item.icon />
+                        <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
+                    </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+    )
+}

@@ -7,7 +7,7 @@ import * as z from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
@@ -30,8 +30,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { useLocation } from "@/hooks/use-location";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { doc, getDoc } from "firebase/firestore";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
@@ -43,11 +44,13 @@ export default function LoginPage() {
   const [user, loading] = useAuthState(auth);
   const { requestPermission } = useLocation();
   const { toast } = useToast();
+  const [isVerifying, setIsVerifying] = useState(false);
 
   useEffect(() => {
-    // This effect redirects already logged-in users.
+    // This effect handles redirection for already logged-in users.
     if (!loading && user) {
-      router.push("/home");
+      setIsVerifying(true);
+      checkUserRoleAndRedirect(user.uid);
     }
   }, [user, loading, router]);
 
@@ -59,15 +62,36 @@ export default function LoginPage() {
     },
   });
 
+  const checkUserRoleAndRedirect = async (uid: string) => {
+    try {
+      const userDocRef = doc(db, "users", uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (userDoc.exists() && userDoc.data()?.role === "staff") {
+        router.push("/admin");
+      } else {
+        router.push("/home");
+      }
+    } catch (error) {
+      console.error("Role check failed, redirecting to home:", error);
+      // Default to user dashboard on error
+      router.push("/home");
+    }
+  };
+
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+      
       toast({
         title: "Login Successful",
-        description: "Welcome back! Redirecting...",
+        description: "Verifying your role...",
       });
       requestPermission();
-      router.push("/home");
+      
+      await checkUserRoleAndRedirect(user.uid);
+
     } catch (error: any) {
       console.error("Login failed:", error);
       toast({
@@ -78,7 +102,7 @@ export default function LoginPage() {
     }
   }
 
-  if (loading || user) {
+  if (loading || isVerifying || user) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin" />
