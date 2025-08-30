@@ -13,6 +13,13 @@ import { useLocation } from "@/hooks/use-location";
 
 type RiskLevel = "high" | "moderate" | "low";
 
+// Dynamically import the Map component to ensure it's only loaded on the client side.
+const Map = dynamic(() => import('@/components/Map'), { 
+  ssr: false,
+  loading: () => <div className="aspect-video w-full bg-muted flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>
+});
+
+
 export default function RiskZonesPage() {
   const [notifications, setNotifications] = useState({
     high: true,
@@ -38,14 +45,17 @@ export default function RiskZonesPage() {
 
   return (
     <div className="container max-w-4xl py-8">
+       <style jsx global>{`
+        @import 'leaflet/dist/leaflet.css';
+      `}</style>
       <Card className="mb-8">
         <CardHeader>
           <CardTitle>Risk Zone Map</CardTitle>
           <CardDescription>This map shows nearby risk zones. Your location is marked with a blue dot.</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="aspect-video w-full bg-muted flex items-center justify-center">
-            <p className="text-muted-foreground">Map has been removed.</p>
+          <div className="aspect-video w-full bg-muted">
+            <Map location={location} />
           </div>
            <div className="flex items-center justify-center space-x-2 bg-muted/50 p-3">
               <MapPin className="h-5 w-5 text-muted-foreground" />
