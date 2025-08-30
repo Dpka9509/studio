@@ -96,54 +96,77 @@ export default function HomePage() {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-          transition: transform 0.2s;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.2), 0 0 1px rgba(0,0,0,0.1);
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
         .btn:hover {
           transform: scale(1.1);
+          box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
 
         .btn > div > span {
             margin-top: 4px;
+            font-weight: 500;
         }
 
         /* Center Button (Bigger + Highlighted) */
         .center {
-          width: 110px;
-          height: 110px;
-          background-color: #ff5722; /* orange/red */
+          width: 120px;
+          height: 120px;
+          background: linear-gradient(145deg, #ff6b3d, #ff3d2e);
           font-size: 16px;
           font-weight: bold;
+          box-shadow: 0 6px 20px rgba(255, 61, 46, 0.4);
+          animation: pulse-center 2s infinite;
+        }
+        
+        .center:hover {
+           animation-play-state: paused;
         }
 
         /* Surrounding Buttons */
         .top {
-          top: 10px;
+          top: 0px;
           left: 50%;
           transform: translateX(-50%);
           background-color: #2196f3; /* blue */
         }
 
         .bottom {
-          bottom: 10px;
+          bottom: 0px;
           left: 50%;
           transform: translateX(-50%);
           background-color: #f44336; /* red */
         }
 
         .left {
-          left: 10px;
+          left: 0px;
           top: 50%;
           transform: translateY(-50%);
           background-color: #4caf50; /* green */
         }
 
         .right {
-          right: 10px;
+          right: 0px;
           top: 50%;
           transform: translateY(-50%);
           background-color: #9c27b0; /* purple */
+        }
+        
+        @keyframes pulse-center {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 6px 20px rgba(255, 61, 46, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 10px 30px rgba(255, 61, 46, 0.6);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 6px 20px rgba(255, 61, 46, 0.4);
+            }
         }
       `}</style>
     </div>
