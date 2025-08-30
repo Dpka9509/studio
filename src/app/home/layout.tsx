@@ -110,12 +110,11 @@ function HomeSidebarContent() {
     const navItems = [
       { href: "/home", icon: Home, label: "Dashboard" },
       { href: "/emergency", icon: MdOutlineEmergencyShare, label: "Emergency" },
+      { href: "/add-experience", icon: FileText, label: "Add Experience" },
       { href: "/history", icon: MdHistoryToggleOff, label: "History" },
       { href: "/notifications", icon: Bell, label: "Notifications" },
       { href: "/community", icon: Users, label: "Community" },
       { href: "/admin", icon: ShieldAlert, label: "Staff Panel" },
-      { href: "/incidents", icon: TriangleAlert, label: "Incidents" },
-      { href: "/report", icon: FileText, label: "Report" },
     ];
     
     return (
@@ -123,7 +122,7 @@ function HomeSidebarContent() {
           {navItems.map((item) => (
             <SidebarMenuItem key={item.label}>
                 <Link href={item.href} className="w-full">
-                    <SidebarMenuButton isActive={pathname === item.href} tooltip={item.label}>
+                    <SidebarMenuButton isActive={pathname.startsWith(item.href)} tooltip={item.label}>
                         <item.icon />
                     </SidebarMenuButton>
                 </Link>

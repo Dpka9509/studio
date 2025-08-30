@@ -9,6 +9,7 @@ import { ShieldAlert, FileText, User, MapPin, MoreHorizontal } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 // Placeholder data for panic alerts and reports
 const initialPanicAlerts = [
@@ -88,9 +89,15 @@ export default function AdminPage() {
 
   return (
     <div className="container max-w-6xl py-8 space-y-8">
-      <div className="flex items-center gap-4">
-        <ShieldAlert className="h-8 w-8 text-primary" />
-        <h1 className="text-3xl font-bold">Staff Panel</h1>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <ShieldAlert className="h-8 w-8 text-primary" />
+          <h1 className="text-3xl font-bold">Staff Panel</h1>
+        </div>
+        <div className="flex gap-2">
+            <Link href="/incidents"><Button variant="outline">View Incidents</Button></Link>
+            <Link href="/report"><Button>File a Report</Button></Link>
+        </div>
       </div>
 
       {/* Panic Alerts Section */}
