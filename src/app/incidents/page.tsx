@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { TriangleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const incidents = [
   {
@@ -49,16 +50,16 @@ const incidents = [
   },
 ];
 
-const getSeverityBadge = (severity: string) => {
+const getSeverityStyles = (severity: string): { variant: "destructive" | "outline" | "secondary", className: string } => {
     switch (severity.toLowerCase()) {
         case 'high':
-            return "destructive";
+            return { variant: "destructive", className: "" };
         case 'medium':
-            return "secondary";
+            return { variant: "secondary", className: "bg-yellow-500/80 text-secondary-foreground hover:bg-yellow-500/90" };
         case 'low':
-            return "outline";
+            return { variant: "outline", className: ""};
         default:
-            return "default";
+            return { variant: "secondary", className: "" };
     }
 }
 
@@ -88,17 +89,20 @@ export default function IncidentsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {incidents.map((incident) => (
-                <TableRow key={incident.id}>
-                  <TableCell className="font-mono">{incident.id}</TableCell>
-                  <TableCell className="font-medium">{incident.title}</TableCell>
-                  <TableCell>{incident.timestamp}</TableCell>
-                   <TableCell>
-                      <Badge variant={getSeverityBadge(incident.severity)}>{incident.severity}</Badge>
-                   </TableCell>
-                  <TableCell>{incident.status}</TableCell>
-                </TableRow>
-              ))}
+              {incidents.map((incident) => {
+                const severityStyles = getSeverityStyles(incident.severity);
+                return (
+                  <TableRow key={incident.id}>
+                    <TableCell className="font-mono">{incident.id}</TableCell>
+                    <TableCell className="font-medium">{incident.title}</TableCell>
+                    <TableCell>{incident.timestamp}</TableCell>
+                    <TableCell>
+                        <Badge variant={severityStyles.variant} className={cn(severityStyles.className)}>{incident.severity}</Badge>
+                    </TableCell>
+                    <TableCell>{incident.status}</TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
