@@ -9,7 +9,7 @@ type LocationState = {
   lng: number;
 } | null;
 
-type PermissionState = 'prompt' | 'granted' | 'denied';
+type PermissionState = 'prompt' | 'granted' | 'denied' | 'checking';
 
 interface LocationContextType {
   location: LocationState;
@@ -22,7 +22,7 @@ const LocationContext = createContext<LocationContextType | undefined>(undefined
 
 export const LocationProvider = ({ children }: { children: ReactNode }) => {
   const [location, setLocation] = useState<LocationState>(null);
-  const [permissionState, setPermissionState] = useState<PermissionState>('prompt');
+  const [permissionState, setPermissionState] = useState<PermissionState>('checking');
   const [isLocating, setIsLocating] = useState(false);
   const { toast } = useToast();
 
@@ -38,14 +38,36 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
     setPermissionState('denied');
     setIsLocating(false);
     
-    toast({
-      variant: "destructive",
-      title: "Location Access Denied",
-      description: "Safety features will be limited. You can grant access in your browser settings.",
-    });
-
+    if (error.code !== error.PERMISSION_DENIED) {
+      toast({
+        variant: "destructive",
+        title: "Location Error",
+        description: "Could not retrieve your location.",
+      });
+    }
+    
     setLocation(null);
   };
+  
+  const checkPermission = useCallback(async () => {
+    if (!navigator.permissions) {
+      setPermissionState('prompt');
+      return;
+    }
+    
+    try {
+      const result = await navigator.permissions.query({ name: 'geolocation' });
+      setPermissionState(result.state);
+    } catch (error) {
+      console.error("Error checking location permission:", error);
+      setPermissionState('prompt');
+    }
+  }, []);
+
+  useEffect(() => {
+    checkPermission();
+  }, [checkPermission]);
+
 
   const requestPermission = useCallback(() => {
     if (!("geolocation" in navigator)) {
@@ -85,8 +107,6 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
         navigator.geolocation.clearWatch(watchId);
       }
     };
-  // We only want to re-run this effect when permissionState changes.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [permissionState]);
 
   const value = {

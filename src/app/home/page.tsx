@@ -6,20 +6,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
-import { useLocation } from "@/hooks/use-location";
-import LocationPermissionDialog from "@/components/LocationPermissionDialog";
-
 
 export default function HomePage() {
   const router = useRouter();
-  const { permissionState, requestPermission } = useLocation();
   
   return (
-    <div className="container max-w-4xl">
-      <LocationPermissionDialog 
-        isOpen={permissionState === 'prompt'} 
-        onAllow={requestPermission} 
-      />
+    <div className="container max-w-4xl py-4">
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
           Welcome, stay safe!

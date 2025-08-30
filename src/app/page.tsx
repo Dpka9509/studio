@@ -26,6 +26,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useLocation } from "@/hooks/use-location";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
@@ -34,6 +35,8 @@ const loginSchema = z.object({
 
 export default function LoginPage() {
   const router = useRouter();
+  const { requestPermission } = useLocation();
+
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -45,6 +48,7 @@ export default function LoginPage() {
   function onSubmit(values: z.infer<typeof loginSchema>) {
     console.log("Login submitted with:", values);
     // In a real application, you'd make an API call here.
+    requestPermission();
     router.push("/home");
   }
 

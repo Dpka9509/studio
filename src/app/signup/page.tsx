@@ -30,6 +30,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useLocation } from "@/hooks/use-location";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 const signupSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -48,6 +50,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const router = useRouter();
+  const { requestPermission } = useLocation();
 
   const form = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
@@ -75,6 +78,7 @@ export default function SignupPage() {
   function onSubmit(values: z.infer<typeof signupSchema>) {
     console.log("Signup submitted with:", values);
     // In a real application, you'd handle form submission here.
+    requestPermission();
     router.push("/home");
   }
 
@@ -251,16 +255,3 @@ export default function SignupPage() {
     </main>
   );
 }
-
-// Dummy components to avoid errors, assuming they exist
-const Avatar = ({ className, children }: { className?: string; children: React.ReactNode }) => (
-  <div className={cn("relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full", className)}>
-    {children}
-  </div>
-);
-
-const AvatarFallback = ({ children }: { children: React.ReactNode }) => (
-  <span className="flex h-full w-full items-center justify-center rounded-full bg-muted">
-    {children}
-  </span>
-);
