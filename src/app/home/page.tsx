@@ -15,6 +15,11 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] bg-background p-4">
+      <div className="text-center mb-16">
+          <h1 className="text-4xl font-bold tracking-tight">Your Priority, Our Safety</h1>
+          <p className="text-muted-foreground mt-2">Select an option below to get started</p>
+      </div>
+
       <div className="home-container">
         
         {/* Top Button: Report */}
@@ -81,7 +86,7 @@ export default function HomePage() {
           position: relative;
           width: 300px;
           height: 300px;
-          margin: 50px auto;
+          margin: 0 auto;
           display: flex;
           align-items: center;
           justify-content: center;
