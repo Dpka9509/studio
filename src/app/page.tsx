@@ -128,10 +128,10 @@ export default function LoginPage() {
             <div className="text-sm text-muted-foreground">
                 Are you a staff member?{" "}
                 <Link
-                  href="/register"
+                  href="/staff-login"
                   className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
                 >
-                  Register Here
+                  Login Here
                 </Link>
             </div>
           </CardFooter>

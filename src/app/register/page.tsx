@@ -232,12 +232,13 @@ export default function RegisterPage() {
             </Form>
           </CardContent>
           <CardFooter className="flex-col items-stretch gap-4 px-8 pb-8">
-             <div className="text-center text-sm">
+             <div className="text-center text-sm text-muted-foreground">
+               Already have a staff account?{" "}
                <Link
-                  href="/"
-                  className="text-muted-foreground underline hover:text-primary transition-colors"
+                  href="/staff-login"
+                  className="font-semibold text-primary-foreground underline hover:text-primary transition-colors"
                 >
-                  Back to Login
+                  Login
                 </Link>
             </div>
           </CardFooter>
