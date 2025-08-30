@@ -15,16 +15,16 @@ export default function HomePage() {
   const { permissionState, requestPermission } = useLocation();
   
   return (
-    <div className="container max-w-4xl py-12">
+    <div className="container max-w-4xl">
       <LocationPermissionDialog 
         isOpen={permissionState === 'prompt'} 
         onAllow={requestPermission} 
       />
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
+      <div className="text-center mb-8">
+        <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
           Welcome, stay safe!
         </h1>
-        <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed mt-4">
+        <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed mt-2">
           Your personal safety companion.
         </p>
       </div>
