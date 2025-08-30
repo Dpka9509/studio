@@ -4,7 +4,7 @@
 import { useEffect, useState, ReactNode } from 'react';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { Loader2, User, LogOut, LayoutDashboard, BarChartBig, Bell, MessageSquare, Settings, Home, Search } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
@@ -22,6 +22,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [isStaff, setIsStaff] = useState(false);
   const [isVerifying, setIsVerifying] = useState(true);
+  const [panicCount, setPanicCount] = useState(0);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -55,6 +56,18 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
     verifyRole();
   }, [user, loading, router, toast]);
+
+  useEffect(() => {
+    // Listen for active panic alerts
+    const alertsCollection = collection(db, "panic_alerts");
+    const q = query(alertsCollection, where("active", "==", true));
+    
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        setPanicCount(snapshot.size);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -134,7 +147,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                     <Bell className="h-5 w-5" />
                     <span className="sr-only">Toggle notifications</span>
                 </Button>
-                <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">2</span>
+                {panicCount > 0 && (
+                    <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full animate-pulse">
+                        {panicCount}
+                    </span>
+                )}
             </div>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
