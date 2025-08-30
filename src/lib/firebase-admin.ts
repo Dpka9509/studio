@@ -1,10 +1,11 @@
 
-import { initializeApp, getApps, App, credential } from 'firebase-admin/app';
+import { initializeApp, getApps, App } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import * as admin from 'firebase-admin';
 
 if (!getApps().length) {
     initializeApp({
-        credential: credential.applicationDefault(),
+        credential: admin.credential.applicationDefault(),
     });
 }
 
