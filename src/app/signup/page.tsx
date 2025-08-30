@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { UserPlus, Camera, Eye, EyeOff } from "lucide-react";
+import { UserPlus, Camera, Eye, EyeOff, User } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
@@ -28,6 +28,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 const signupSchema = z.object({
   name: z.string().min(1, "Name is required"),
