@@ -13,11 +13,6 @@ import { useLocation } from "@/hooks/use-location";
 
 type RiskLevel = "high" | "moderate" | "low";
 
-const Map = dynamic(() => import('@/components/Map'), { 
-    ssr: false,
-    loading: () => <div className="w-full h-full flex items-center justify-center bg-muted"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
-});
-
 export default function RiskZonesPage() {
   const [notifications, setNotifications] = useState({
     high: true,
@@ -49,8 +44,8 @@ export default function RiskZonesPage() {
           <CardDescription>This map shows nearby risk zones. Your location is marked with a blue dot.</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="aspect-video w-full bg-muted">
-             <Map location={location} />
+          <div className="aspect-video w-full bg-muted flex items-center justify-center">
+            <p className="text-muted-foreground">Map has been removed.</p>
           </div>
            <div className="flex items-center justify-center space-x-2 bg-muted/50 p-3">
               <MapPin className="h-5 w-5 text-muted-foreground" />
@@ -82,7 +77,7 @@ export default function RiskZonesPage() {
             <Label htmlFor="moderate-risk" className="font-bold text-yellow-700 dark:text-yellow-400">Moderate Risk</Label>
             <Switch id="moderate-risk" checked={notifications.moderate} onCheckedChange={() => handleToggle("moderate")} />
           </div>
-          <div className="flex items-center justify-between p-3 rounded-lg bg-green-100/50 dark:bg-green-900/20">
+          <div className="flex items-center justify-between p-3 rounded-lg bg-green-100/ ৫০ dark:bg-green-900/20">
             <Label htmlFor="low-risk" className="font-bold text-green-700 dark:text-green-400">Low Risk</Label>
             <Switch id="low-risk" checked={notifications.low} onCheckedChange={() => handleToggle("low")} />
           </div>
