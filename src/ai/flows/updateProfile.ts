@@ -10,7 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { db } from './verifyStaff'; // Import the initialized db instance
+import { db } from '@/lib/firebase-admin';
 
 const UpdateProfileInputSchema = z.object({
   uid: z.string().describe("The user's ID."),

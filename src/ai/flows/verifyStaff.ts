@@ -1,29 +1,16 @@
 
 'use server';
 /**
- * @fileOverview A secure flow to verify a user's role. This file also handles Firebase Admin initialization.
+ * @fileOverview A secure flow to verify a user's role.
  *
  * - verifyStaffRole - A function that checks if a user has the 'staff' role in Firestore.
  * - VerifyStaffInput - The input type for the verifyStaffRole function.
  * - VerifyStaffOutput - The return type for the verifyStaffRole function.
- * - db - The initialized Firestore database instance.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { getFirestore } from 'firebase-admin/firestore';
-import { initializeApp, getApps, App } from 'firebase-admin/app';
-import { credential } from 'firebase-admin';
-
-// Initialize Firebase Admin SDK if not already initialized
-if (!getApps().length) {
-    initializeApp({
-        credential: credential.applicationDefault(),
-    });
-}
-
-// Export the initialized db instance for other flows to use
-export const db = getFirestore();
+import { db } from '@/lib/firebase-admin';
 
 
 const VerifyStaffInputSchema = z.object({
