@@ -19,6 +19,7 @@ export default function HomeLayout({
   const navItems = [
     { href: "/home", icon: Home, label: "Home" },
     { href: "/emergency", icon: ShieldAlert, label: "Emergency" },
+    { type: "button", icon: Mic, label: "Assistant", onClick: () => setIsAssistantOpen(true) },
     { href: "/profile", icon: User, label: "Profile" },
   ];
 
@@ -45,8 +46,21 @@ export default function HomeLayout({
       <main className="flex-1 pb-20">{children}</main>
       <footer className="fixed bottom-0 left-0 right-0 z-50">
         <div className="relative max-w-lg mx-auto">
-          <nav className="relative grid grid-cols-3 items-center h-16 bg-background/95 backdrop-blur-sm border-t">
-            {navItems.map((item) => (
+          <nav className="relative grid grid-cols-4 items-center h-16 bg-background/95 backdrop-blur-sm border-t">
+            {navItems.map((item) => {
+              if (item.type === 'button') {
+                return (
+                   <button
+                    key={item.label}
+                    onClick={item.onClick}
+                    className="flex flex-col items-center justify-center w-full h-full transition-colors text-muted-foreground hover:text-foreground"
+                  >
+                    <item.icon className="h-6 w-6 mb-1" />
+                    <span className="text-xs">{item.label}</span>
+                  </button>
+                )
+              }
+              return (
               <Link
                 key={item.href}
                 href={item.href}
@@ -60,17 +74,7 @@ export default function HomeLayout({
                 <item.icon className="h-6 w-6 mb-1" />
                 <span className="text-xs">{item.label}</span>
               </Link>
-            ))}
-             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                <Button 
-                    className="rounded-full w-16 h-16 shadow-lg bg-primary text-primary-foreground hover:bg-primary/90"
-                    size="icon"
-                    onClick={() => setIsAssistantOpen(true)}
-                    aria-label="Open Voice Assistant"
-                  >
-                    <Mic className="h-8 w-8" />
-                  </Button>
-             </div>
+            )})}
           </nav>
         </div>
       </footer>
