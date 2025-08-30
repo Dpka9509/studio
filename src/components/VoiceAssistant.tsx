@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { translate, TranslateOutput } from "@/ai/flows/translator";
+import { chitchat, ChitChatOutput } from "@/ai/flows/chitchat";
 
 type VoiceAssistantProps = {
   isOpen: boolean;
@@ -29,56 +29,63 @@ type VoiceAssistantProps = {
 type AssistantState = "idle" | "recording" | "processing" | "speaking";
 
 const languages = [
-    { value: "en", label: "English" },
-    { value: "hi", label: "Hindi" },
-    { value: "es", label: "Spanish" },
-    { value: "fr", label: "French" },
-    { value: "de", label: "German" },
-    { value: "it", label: "Italian" },
-    { value: "pt", label: "Portuguese" },
-    { value: "ja", label: "Japanese" },
-    { value: "ko", label: "Korean" },
-    { value: "zh", label: "Mandarin" },
+    { value: "en-US", label: "English" },
+    { value: "hi-IN", label: "Hindi" },
+    { value: "es-ES", label: "Spanish" },
+    { value: "fr-FR", label: "French" },
+    { value: "de-DE", label: "German" },
+    { value: "it-IT", label: "Italian" },
+    { value: "pt-BR", label: "Portuguese" },
+    { value: "ja-JP", label: "Japanese" },
+    { value: "ko-KR", label: "Korean" },
+    { value: "zh-CN", label: "Mandarin" },
 ];
 
 export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantProps) {
   const [state, setState] = useState<AssistantState>("idle");
   const [transcript, setTranscript] = useState("");
-  const [response, setResponse] = useState<TranslateOutput | null>(null);
-  const [selectedLanguage, setSelectedLanguage] = useState("en");
+  const [response, setResponse] = useState<ChitChatOutput | null>(null);
+  const [selectedLanguage, setSelectedLanguage] = useState("en-US");
 
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any | null>(null); // For SpeechRecognition
 
   useEffect(() => {
-    // Initialize SpeechRecognition
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false;
-      recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'en-US'; // This can be changed dynamically
-
-      recognitionRef.current.onresult = (event: any) => {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      
+      recognition.onresult = (event: any) => {
         const spokenText = event.results[0][0].transcript;
         setTranscript(spokenText);
-        handleTranslation(spokenText);
+        handleConversation(spokenText);
       };
 
-      recognitionRef.current.onerror = (event: any) => {
+      recognition.onerror = (event: any) => {
         console.error("Speech recognition error", event.error);
-        setState("idle");
+        if (state === 'recording') {
+          setState("idle");
+        }
       };
       
-      recognitionRef.current.onend = () => {
+      recognition.onend = () => {
          if (state === 'recording') {
             setState("processing");
          }
       };
 
+      recognitionRef.current = recognition;
+
     }
   }, [state]);
+
+  useEffect(() => {
+    if (recognitionRef.current) {
+        recognitionRef.current.lang = selectedLanguage;
+    }
+  }, [selectedLanguage]);
 
   const handleRecord = () => {
     if (state === "idle") {
@@ -86,7 +93,13 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
         setState("recording");
         setTranscript("");
         setResponse(null);
-        recognitionRef.current.start();
+        try {
+            recognitionRef.current.start();
+        } catch(e) {
+            console.error("Could not start recognition", e)
+            alert("Speech recognition could not be started. Another app might be using the microphone.");
+            setState('idle');
+        }
       } else {
         alert("Speech recognition not supported in this browser.");
       }
@@ -98,11 +111,11 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
     }
   };
 
-  const handleTranslation = async (text: string) => {
+  const handleConversation = async (text: string) => {
     setState("processing");
     try {
         const langLabel = languages.find(l => l.value === selectedLanguage)?.label || "English";
-        const result = await translate({ query: text, targetLanguage: langLabel });
+        const result = await chitchat({ query: text, language: langLabel });
         setResponse(result);
         setState("speaking");
         
@@ -118,7 +131,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
         }
 
     } catch (error) {
-        console.error("Translation failed", error);
+        console.error("Conversation failed", error);
         setState("idle");
     }
   }
@@ -130,7 +143,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
         <SheetHeader>
           <SheetTitle>Voice Assistant</SheetTitle>
           <SheetDescription>
-            Ask a question in your language, and I will translate and speak the response.
+            Ask a question in your language, and I will respond.
           </SheetDescription>
         </SheetHeader>
 
@@ -141,10 +154,10 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
                     <p>{transcript}</p>
                 </div>
             )}
-            {response?.translation && (
+            {response?.response && (
                  <div className="bg-primary/20 p-3 rounded-lg">
-                    <p className="font-semibold text-sm">Translated response:</p>
-                    <p className="text-lg">{response.translation}</p>
+                    <p className="font-semibold text-sm">Assistant says:</p>
+                    <p className="text-lg">{response.response}</p>
                 </div>
             )}
         </div>
@@ -188,7 +201,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
           <p className="text-sm text-muted-foreground h-5">
               {state === 'idle' && "Tap to speak"}
               {state === 'recording' && "Recording... Tap to stop."}
-              {state === 'processing' && "Translating..."}
+              {state === 'processing' && "Thinking..."}
               {state === 'speaking' && "Here is the response..."}
           </p>
         </SheetFooter>
