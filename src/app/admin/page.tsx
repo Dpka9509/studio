@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ShieldAlert, FileText, User, MapPin, MoreHorizontal, Activity, Users, FileWarning } from "lucide-react";
+import { ShieldAlert, FileText, User, MapPin, MoreHorizontal, Activity, Users, FileWarning, Clock, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
@@ -93,14 +93,15 @@ const recentIncidents = [
     }
 ]
 
-type ReportStatus = "New" | "In Progress" | "Resolved" | "Closed";
+type ReportStatus = "New" | "In Progress" | "Resolved" | "Closed" | "Open";
 type Priority = "High" | "Medium" | "Low";
 
 const statusColors: Record<ReportStatus, "destructive" | "secondary" | "default" | "outline"> = {
     "New": "destructive",
     "In Progress": "secondary",
     "Resolved": "default",
-    "Closed": "outline"
+    "Closed": "outline",
+    "Open": "destructive"
 };
 
 const priorityColors: Record<Priority, "destructive" | "secondary" | "outline"> = {
@@ -189,53 +190,20 @@ export default function AdminDashboardPage() {
           <Card className="xl:col-span-2">
              <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ShieldAlert className="text-destructive"/>
-                Live Panic Alerts
+                <AlertCircle className="text-destructive"/>
+                Live Alerts
               </CardTitle>
               <CardDescription>
-                Real-time alerts from users in distress. Respond immediately.
+                Real-time stream of new incidents.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead>Timestamp</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {panicAlerts.map((alert) => (
-                    <TableRow key={alert.id} className="font-medium bg-destructive/10 hover:bg-destructive/20">
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                            <User className="h-5 w-5"/>
-                            <span>{alert.user.name}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4" />
-                          <a 
-                            href={`https://www.google.com/maps?q=${alert.location}`} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            className="underline hover:text-primary"
-                          >
-                            {alert.location}
-                          </a>
-                        </div>
-                      </TableCell>
-                      <TableCell>{alert.timestamp}</TableCell>
-                       <TableCell>
-                          <Button variant="outline" size="sm">Acknowledge</Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <div className="flex h-64 items-center justify-center text-muted-foreground">
+                <div className="flex items-center gap-2">
+                    <Clock className="h-5 w-5" />
+                    <span>Waiting for new incidents...</span>
+                </div>
+              </div>
             </CardContent>
           </Card>
            <Card>
@@ -319,7 +287,7 @@ export default function AdminDashboardPage() {
                             <TableRow key={index}>
                                 <TableCell className="font-medium">{incident.title}</TableCell>
                                 <TableCell>
-                                    <Badge variant={incident.status === 'Resolved' || incident.status === 'Closed' ? 'default' : 'destructive'}>
+                                    <Badge variant={statusColors[incident.status as ReportStatus]}>
                                         {incident.status}
                                     </Badge>
                                 </TableCell>
