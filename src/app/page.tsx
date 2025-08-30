@@ -32,7 +32,6 @@ import { useLocation } from "@/hooks/use-location";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
-import { verifyStaff } from "@/ai/flows/verifyStaff";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
@@ -48,13 +47,7 @@ export default function LoginPage() {
   useEffect(() => {
     // This effect redirects already logged-in users.
     if (!loading && user) {
-        verifyStaff({ uid: user.uid }).then(({ isStaff }) => {
-            if (isStaff) {
-                router.push("/admin");
-            } else {
-                router.push("/home");
-            }
-        });
+      router.push("/home");
     }
   }, [user, loading, router]);
 
@@ -68,23 +61,13 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      const loggedInUser = userCredential.user;
-
+      await signInWithEmailAndPassword(auth, values.email, values.password);
       toast({
         title: "Login Successful",
         description: "Welcome back! Redirecting...",
       });
-      
-      const { isStaff } = await verifyStaff({ uid: loggedInUser.uid });
-
-      if (isStaff) {
-        router.push("/admin");
-      } else {
-        requestPermission();
-        router.push("/home");
-      }
-
+      requestPermission();
+      router.push("/home");
     } catch (error: any) {
       console.error("Login failed:", error);
       toast({
@@ -176,15 +159,6 @@ export default function LoginPage() {
                   className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Sign Up
-                </Link>
-            </div>
-             <div className="text-sm text-muted-foreground">
-                Are you a staff member?{" "}
-                <Link
-                  href="/staff-login"
-                  className="font-semibold text-primary underline-offset-4 hover:underline"
-                >
-                  Login Here
                 </Link>
             </div>
           </CardFooter>
