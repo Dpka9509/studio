@@ -2,9 +2,9 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-import { MapContainer, TileLayer, Marker, Polygon, Tooltip } from "react-leaflet";
-import { Loader2 } from "lucide-react";
+import L, { LatLngExpression } from "leaflet";
+import { MapContainer, TileLayer, Marker, Polygon, Tooltip, useMap } from "react-leaflet";
+import { useEffect } from "react";
 
 // Fix for default icon issue with Leaflet and Webpack
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -49,6 +49,14 @@ type MapProps = {
     location: { lat: number, lng: number } | null;
 }
 
+function MapUpdater({ center }: { center: LatLngExpression }) {
+    const map = useMap();
+    useEffect(() => {
+        map.setView(center);
+    }, [center, map]);
+    return null;
+}
+
 export default function Map({ location }: MapProps) {
   const defaultPosition: [number, number] = [34.0522, -118.2437]; // Default to LA
   const currentPosition = location ? [location.lat, location.lng] : defaultPosition;
@@ -59,6 +67,7 @@ export default function Map({ location }: MapProps) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
+      
       {location && <Marker position={[location.lat, location.lng]}><Tooltip>Your Location</Tooltip></Marker>}
       
       <Polygon pathOptions={zoneOptions.high} positions={riskZones.high.map(p => [p.lat, p.lng])}>
@@ -70,6 +79,8 @@ export default function Map({ location }: MapProps) {
       <Polygon pathOptions={zoneOptions.low} positions={riskZones.low.map(p => [p.lat, p.lng])}>
         <Tooltip sticky>Low Risk Zone</Tooltip>
       </Polygon>
+
+      <MapUpdater center={currentPosition} />
     </MapContainer>
   );
 }
