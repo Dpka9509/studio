@@ -54,7 +54,7 @@ export default function LoginPage() {
         <Card className="shadow-lg">
           <CardHeader className="space-y-1 text-center p-6">
             <CardTitle className="text-2xl font-bold tracking-tight">
-              Rapid Reach
+              User Login
             </CardTitle>
             <CardDescription>
               Enter your credentials to access your account.
