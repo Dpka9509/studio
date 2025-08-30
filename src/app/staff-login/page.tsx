@@ -89,11 +89,21 @@ export default function StaffLoginPage() {
       }
     } catch (error: any) {
       console.error("Staff Login failed:", error);
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: error.message || "Please check your credentials.",
-      });
+      // Check for specific Firestore permission error
+      if (error.code === 'permission-denied' || error.message.includes("Missing or insufficient permissions")) {
+         toast({
+            variant: "destructive",
+            title: "Permission Error",
+            description: "Could not verify staff role. Please check your Firestore security rules in the Firebase Console.",
+            duration: 9000,
+         });
+      } else {
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: error.message || "Please check your credentials.",
+        });
+      }
     }
   }
 
