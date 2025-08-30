@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { Camera, Eye, EyeOff, User, Phone, LockKeyhole } from "lucide-react";
+import { Camera, Eye, EyeOff, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
@@ -298,9 +298,6 @@ export default function SignupPage() {
                 >
                   Login
                 </Link>
-            </div>
-            <div className="text-center text-xs text-muted-foreground/80">
-               Are you staff? Contact an admin to create an account for you.
             </div>
           </CardFooter>
         </Card>

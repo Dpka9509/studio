@@ -7,7 +7,7 @@ import * as z from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,6 @@ import { useLocation } from "@/hooks/use-location";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
-import { doc, getDoc } from "firebase/firestore";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
@@ -46,21 +45,10 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const checkUserRoleAndRedirect = async () => {
-      if (user) {
-        const userDocRef = doc(db, "users", user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists() && userDoc.data().role === "staff") {
-          router.push("/admin");
-        } else {
-          router.push("/home");
-        }
-      }
-    };
-    if (!loading) {
-      checkUserRoleAndRedirect();
+    if (user) {
+      router.push("/home");
     }
-  }, [user, loading, router]);
+  }, [user, router]);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -72,23 +60,15 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      const user = userCredential.user;
-
-      const userDocRef = doc(db, "users", user.uid);
-      const userDoc = await getDoc(userDocRef);
+      await signInWithEmailAndPassword(auth, values.email, values.password);
 
       toast({
         title: "Login Successful",
         description: "Welcome back!",
       });
       requestPermission();
-      
-      if (userDoc.exists() && userDoc.data().role === "staff") {
-        router.push("/admin");
-      } else {
-        router.push("/home");
-      }
+      router.push("/home");
+
     } catch (error: any) {
       console.error("Login failed:", error);
       toast({
