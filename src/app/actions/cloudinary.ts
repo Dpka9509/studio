@@ -1,6 +1,6 @@
 
 'use server';
-
+import 'dotenv/config';
 import { v2 as cloudinary } from 'cloudinary';
 
 // Configure Cloudinary with credentials from environment variables
