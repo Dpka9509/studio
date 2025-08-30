@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { Loader2, User, Users, LayoutDashboard, LogOut, ShieldAlert } from 'lucide-react';
+import { Loader2, User, LogOut, LayoutDashboard, BarChartBig, Bell, MessageSquare, Settings, Home } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from 'next/link';
@@ -107,7 +107,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                       </Avatar>
                        <div className="flex flex-col items-start group-data-[collapsible=icon]:hidden">
                            <span className="font-semibold">{user?.displayName}</span>
-                           <span className="text-xs text-muted-foreground">Staff Member</span>
+                           <span className="text-sm text-muted-foreground">Staff Member</span>
                        </div>
                     </SidebarMenuButton>
                  </Link>
@@ -126,9 +126,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 function AdminSidebarMenu() {
     const pathname = usePathname();
     const navItems = [
+      { href: "/home", icon: Home, label: "Home" },
       { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
-      { href: "/admin/users", icon: Users, label: "User Management" },
-      { href: "/admin/incidents", icon: ShieldAlert, label: "Incident Management" },
+      { href: "/admin/analytics", icon: BarChartBig, label: "Analytics" },
+      { href: "/admin/notifications", icon: Bell, label: "Notifications" },
+      { href: "/admin/messages", icon: MessageSquare, label: "Messages" },
+      { href: "/admin/settings", icon: Settings, label: "Settings" },
     ];
     
     return (
