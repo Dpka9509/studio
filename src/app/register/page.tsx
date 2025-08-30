@@ -289,7 +289,7 @@ export default function StaffSignupPage() {
              <div className="text-sm text-muted-foreground">
                Already have a staff account?{" "}
                <Link
-                  href="/staff-login"
+                  href="/"
                   className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Login
