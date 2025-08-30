@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAssistant } from "./layout";
@@ -8,10 +9,30 @@ import { FcAssistant } from "react-icons/fc";
 import { TbMessageReportFilled } from "react-icons/tb";
 import { MdEmergencyShare } from "react-icons/md";
 import { IoCallSharp } from "react-icons/io5";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function HomePage() {
   const router = useRouter();
   const { setIsAssistantOpen } = useAssistant();
+  const { toast } = useToast();
+  const [isActivated, setIsActivated] = useState(false);
+
+  const handleActivateClick = () => {
+    const newState = !isActivated;
+    setIsActivated(newState);
+    if (newState) {
+      toast({
+        title: "Safety Mode Activated",
+        description: "Active monitoring has begun. We're with you.",
+      });
+    } else {
+      toast({
+        title: "Safety Mode Deactivated",
+        description: "Active monitoring has been turned off.",
+      });
+    }
+  };
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] bg-background p-4">
@@ -48,12 +69,13 @@ export default function HomePage() {
 
         {/* Center Button: Active */}
         <button
-            className="btn center"
+            className={cn("btn center", isActivated && "activated")}
             aria-label="Activate safety mode"
+            onClick={handleActivateClick}
          >
             <div className="flex flex-col items-center justify-center">
                 <Play className="w-10 h-10 mb-1" />
-                <span className="text-lg tracking-wider">ACTIVE</span>
+                <span className="text-lg tracking-wider">{isActivated ? "ACTIVATED" : "ACTIVE"}</span>
             </div>
          </button>
 
@@ -106,7 +128,7 @@ export default function HomePage() {
           align-items: center;
           justify-content: center;
           box-shadow: 0 4px 15px rgba(0,0,0,0.2), 0 0 1px rgba(0,0,0,0.1);
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
+          transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
         }
 
         .btn:hover {
@@ -128,6 +150,12 @@ export default function HomePage() {
           font-weight: bold;
           box-shadow: 0 6px 20px rgba(255, 61, 46, 0.4);
           animation: pulse-center 2s infinite;
+        }
+        
+        .center.activated {
+          background: linear-gradient(145deg, #4caf50, #2e7d32); /* Green gradient */
+          animation: none;
+          box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
         }
         
         .center:hover {
@@ -180,4 +208,5 @@ export default function HomePage() {
       `}</style>
     </div>
   );
-}
+
+    
