@@ -3,15 +3,15 @@
 import 'dotenv/config';
 import { v2 as cloudinary } from 'cloudinary';
 
-// Configure Cloudinary with credentials from environment variables
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-  secure: true,
-});
-
 export const uploadImage = async (formData: FormData): Promise<string> => {
+    // Configure Cloudinary inside the function to ensure env vars are loaded.
+    cloudinary.config({
+        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+        api_key: process.env.CLOUDINARY_API_KEY,
+        api_secret: process.env.CLOUDINARY_API_SECRET,
+        secure: true,
+    });
+
     const file = formData.get('file') as File;
     const folder = formData.get('folder') as string;
 
@@ -22,7 +22,7 @@ export const uploadImage = async (formData: FormData): Promise<string> => {
     const buffer = await file.arrayBuffer();
     const bytes = Buffer.from(buffer);
 
-    return new Promise(async (resolve, reject) => {
+    return new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream({
             folder: folder,
             resource_type: "auto"
