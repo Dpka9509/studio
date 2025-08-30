@@ -3,10 +3,11 @@
 
 import { Mic, Phone, ShieldAlert, FileText, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { useAssistant } from "./layout";
 
 export default function HomePage() {
   const router = useRouter();
+  const { setIsAssistantOpen } = useAssistant();
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] bg-background p-4">
@@ -28,6 +29,7 @@ export default function HomePage() {
         <button 
             className="btn left"
             aria-label="Use voice assistant"
+            onClick={() => setIsAssistantOpen(true)}
         >
              <div className="flex flex-col items-center justify-center">
                 <Mic className="h-8 w-8" />
