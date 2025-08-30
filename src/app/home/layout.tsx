@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { Home, User, Settings, Mic, TriangleAlert, Bell, Users, Clock } from "lucide-react";
-import { MdOutlineEmergencyShare } from "react-icons/md";
+import { MdOutlineEmergencyShare, MdHistoryToggleOff } from "react-icons/md";
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -110,7 +110,7 @@ function HomeSidebarContent() {
     const navItems = [
       { href: "/home", icon: Home, label: "Dashboard" },
       { href: "/emergency", icon: MdOutlineEmergencyShare, label: "Emergency" },
-      { href: "/history", icon: Clock, label: "History" },
+      { href: "/history", icon: MdHistoryToggleOff, label: "History" },
       { href: "/notifications", icon: Bell, label: "Notifications" },
       { href: "/community", icon: Users, label: "Community" },
     ];
