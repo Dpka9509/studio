@@ -53,14 +53,23 @@ export default function HomePage() {
           <p className="text-muted-foreground mt-3 max-w-md mx-auto">Select an option below to get started on your journey to safety.</p>
       </div>
 
-      <Card className="w-full max-w-lg mb-8 text-center">
+       <Card className="w-full max-w-lg mb-8 text-center">
         <CardHeader>
-            <CardTitle className="text-xl">Live Risk Analysis</CardTitle>
-            <CardDescription>Real-time safety assessment of your current area.</CardDescription>
+            <CardTitle className="text-xl">Your Current Location</CardTitle>
         </CardHeader>
         <CardContent>
-            <div className="flex items-center justify-center text-muted-foreground">
-                <p>Risk analysis feature coming soon.</p>
+            <div className="flex items-center justify-center space-x-2 bg-muted p-3 rounded-lg">
+                <MapPin className="h-5 w-5 text-muted-foreground" />
+                {isLocating && !location ? (
+                    <div className="flex items-center text-muted-foreground">
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <span>Fetching location...</span>
+                    </div>
+                ) : location ? (
+                     <span className="font-mono text-foreground">{location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
+                ) : (
+                    <span className="text-red-500">Location not available.</span>
+                )}
             </div>
         </CardContent>
       </Card>
