@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
-import { FileText, Upload, MapPin, Loader2, Paperclip, Phone } from "lucide-react";
+import { FileText, Upload, MapPin, Loader2, Paperclip } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -39,7 +39,6 @@ import Image from "next/image";
 const reportSchema = z.object({
   name: z.string().optional(),
   email: z.string().email({ message: "Please enter a valid email." }).optional().or(z.literal("")),
-  contact: z.string().optional(),
   reportType: z.enum(["incident", "fraud", "bug", "suggestion"], {
     required_error: "You need to select a report type.",
   }),
@@ -60,7 +59,6 @@ export default function ReportPage() {
     defaultValues: {
       name: "",
       email: "",
-      contact: "",
       description: "",
       location: "",
     },
@@ -151,23 +149,6 @@ export default function ReportPage() {
                   )}
                 />
               </div>
-
-               <FormField
-                  control={form.control}
-                  name="contact"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Contact Number (Optional)</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                            <Input type="tel" placeholder="Your contact number" {...field} className="pl-10" />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
                <FormField
                 control={form.control}
