@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Star, Upload, Image as ImageIcon, Send } from "lucide-react";
+import { Star, Upload, Image as ImageIcon, Send, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -29,6 +29,8 @@ import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
 
 const experienceSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
@@ -36,6 +38,33 @@ const experienceSchema = z.object({
   rating: z.number().min(1, "Please provide a rating.").max(5),
   media: z.any().optional(),
 });
+
+const reviews = [
+    {
+      id: 1,
+      author: "Jane Smith",
+      avatarUrl: "https://picsum.photos/100?random=1",
+      avatarHint: "woman face",
+      comment: "This was incredibly helpful, thank you for sharing!",
+      timestamp: "2 hours ago",
+    },
+    {
+      id: 2,
+      author: "Carlos Garcia",
+      avatarUrl: "https://picsum.photos/100?random=2",
+      avatarHint: "man smiling",
+      comment: "Good to know. I was planning to walk through that area tonight. I'll take a different route now.",
+      timestamp: "5 hours ago",
+    },
+     {
+      id: 3,
+      author: "Aisha Khan",
+      avatarUrl: "https://picsum.photos/100?random=3",
+      avatarHint: "person glasses",
+      comment: "I had a similar experience last month. The lighting there is terrible.",
+      timestamp: "1 day ago",
+    },
+];
 
 export default function AddExperiencePage() {
   const [rating, setRating] = useState(0);
@@ -189,19 +218,35 @@ export default function AddExperiencePage() {
         </CardContent>
       </Card>
       
-      {/* Optional Reviews Section Placeholder */}
-      <Card className="mt-8 bg-muted/50">
+      <Card className="mt-8">
         <CardHeader>
-          <CardTitle className="text-xl">Reviews</CardTitle>
-          <CardDescription>This feature is coming soon. Other users will be able to comment on experiences.</CardDescription>
+          <CardTitle className="text-xl">Community Reviews</CardTitle>
+          <CardDescription>See what others are saying about this experience.</CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="space-y-4">
+            <div className="space-y-6">
                 <div className="flex gap-3">
-                    <Input placeholder="Was this helpful?" disabled/>
-                    <Button disabled>Submit Review</Button>
+                    <Input placeholder="Was this helpful? Share your thoughts..."/>
+                    <Button>Submit Review</Button>
                 </div>
-                <p className="text-sm text-center text-muted-foreground">No reviews yet.</p>
+                <Separator />
+                <div className="space-y-6">
+                    {reviews.map(review => (
+                        <div key={review.id} className="flex gap-4">
+                            <Avatar>
+                                <AvatarImage src={review.avatarUrl} alt={review.author} data-ai-hint={review.avatarHint}/>
+                                <AvatarFallback><User className="h-5 w-5"/></AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                                <div className="flex justify-between items-center">
+                                    <p className="font-semibold">{review.author}</p>
+                                    <p className="text-xs text-muted-foreground">{review.timestamp}</p>
+                                </div>
+                                <p className="text-muted-foreground mt-1">{review.comment}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
         </CardContent>
       </Card>
