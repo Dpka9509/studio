@@ -1,8 +1,10 @@
+
 "use client";
 
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Users, ShieldAlert, ShieldCheck, FileText } from "lucide-react";
 import dynamic from 'next/dynamic';
+import { useMemo } from 'react';
 
 // Dynamically import the map component to prevent SSR issues with Leaflet
 const IncidentMap = dynamic(() => import('@/components/maps/IncidentMap'), { 
@@ -11,6 +13,9 @@ const IncidentMap = dynamic(() => import('@/components/maps/IncidentMap'), {
 });
 
 export default function AdminDashboardPage() {
+
+  const Map = useMemo(() => <IncidentMap />, []);
+
   return (
     <div className="flex flex-col gap-6">
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -72,7 +77,7 @@ export default function AdminDashboardPage() {
                   <CardDescription>Live view of high-risk, moderate-risk, and safe zones.</CardDescription>
               </CardHeader>
               <CardContent className="flex-1 p-0">
-                  <IncidentMap />
+                  {Map}
               </CardContent>
             </Card>
        </div>
