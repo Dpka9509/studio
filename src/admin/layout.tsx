@@ -30,7 +30,6 @@ import {
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, db } from "@/lib/firebase";
 import { useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { verifyStaffRole } from "@/ai/flows/verifyStaff";
