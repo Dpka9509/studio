@@ -11,11 +11,11 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { auth, db } from "@/lib/firebase";
-import { signOut, updateProfile } from "firebase/auth";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { auth } from "@/lib/firebase";
+import { signOut, updateProfile as updateAuthProfile } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "../actions/cloudinary";
+import { updateProfile } from "@/ai/flows/updateProfile";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -23,6 +23,7 @@ export default function ProfilePage() {
   const [user, loading] = useAuthState(auth);
   
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [profilePhoto, setProfilePhoto] = useState("");
@@ -73,42 +74,51 @@ export default function ProfilePage() {
 
   const handleSave = async () => {
     if (!user) return;
-    try {
-      let photoURL = profilePhoto;
+    setIsSaving(true);
 
-      // Upload new photo if one was selected
+    try {
+      let uploadedPhotoURL = profilePhoto;
+
+      // 1. Upload new photo if one was selected
       if (newPhotoFile) {
         const formData = new FormData();
         formData.append("file", newPhotoFile);
         formData.append("folder", `profilePhotos/users/${user.uid}`);
-        photoURL = await uploadImage(formData);
-        setProfilePhoto(photoURL);
+        uploadedPhotoURL = await uploadImage(formData);
       }
 
-      // Update Firebase Auth profile
-      await updateProfile(user, {
+      // 2. Update Firebase Auth profile (client-side)
+      await updateAuthProfile(user, {
         displayName: tempName,
-        photoURL: photoURL,
+        photoURL: uploadedPhotoURL,
       });
 
-      // Update Firestore document
-      const userDocRef = doc(db, "users", user.uid);
-      await updateDoc(userDocRef, {
-        name: tempName,
-        email: tempEmail, // Note: changing email in Firestore, not in Auth
-        photoURL: photoURL,
+      // 3. Update Firestore document via secure Genkit flow
+      const updateResult = await updateProfile({
+          uid: user.uid,
+          name: tempName,
+          email: tempEmail, // Note: changing email in Firestore, not in Auth
+          photoURL: uploadedPhotoURL,
       });
+
+      if (!updateResult.success) {
+          throw new Error(updateResult.message || "Failed to update profile in database.");
+      }
       
+      // 4. Update local state
       setName(tempName);
       setEmail(tempEmail);
+      setProfilePhoto(uploadedPhotoURL);
       
       toast({ title: "Profile Updated", description: "Your changes have been saved." });
       setIsEditing(false);
       setNewPhotoFile(null);
       setNewPhotoPreview(null);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error updating profile:", error);
-      toast({ variant: "destructive", title: "Update Failed", description: "Could not save your changes." });
+      toast({ variant: "destructive", title: "Update Failed", description: error.message || "Could not save your changes." });
+    } finally {
+        setIsSaving(false);
     }
   };
   
@@ -134,7 +144,7 @@ export default function ProfilePage() {
           {isEditing && (
             <label htmlFor="photo-upload" className="absolute -bottom-2 -right-2 bg-primary text-primary-foreground rounded-full p-2 cursor-pointer hover:bg-primary/90 transition-colors">
               <Camera className="w-4 h-4" />
-              <input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} />
+              <input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} disabled={isSaving} />
             </label>
           )}
         </div>
@@ -143,11 +153,11 @@ export default function ProfilePage() {
               <div className="grid gap-4 mt-4 w-full max-w-sm">
                  <div>
                     <Label htmlFor="name" className="sr-only">Name</Label>
-                    <Input id="name" value={tempName} onChange={(e) => setTempName(e.target.value)} className="text-center text-2xl font-bold h-12" />
+                    <Input id="name" value={tempName} onChange={(e) => setTempName(e.target.value)} className="text-center text-2xl font-bold h-12" disabled={isSaving} />
                  </div>
                  <div>
                     <Label htmlFor="email" className="sr-only">Email</Label>
-                    <Input id="email" type="email" value={tempEmail} onChange={(e) => setTempEmail(e.target.value)} className="text-center text-muted-foreground h-10" />
+                    <Input id="email" type="email" value={tempEmail} onChange={(e) => setTempEmail(e.target.value)} className="text-center text-muted-foreground h-10" disabled={isSaving} />
                  </div>
               </div>
             ) : (
@@ -160,10 +170,11 @@ export default function ProfilePage() {
         
         {isEditing ? (
           <div className="flex gap-2 mt-4">
-            <Button onClick={handleSave}>
-              <Save className="mr-2 h-4 w-4" /> Save Changes
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              {isSaving ? "Saving..." : "Save Changes"}
             </Button>
-            <Button variant="outline" onClick={handleCancel}>
+            <Button variant="outline" onClick={handleCancel} disabled={isSaving}>
                <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
           </div>
