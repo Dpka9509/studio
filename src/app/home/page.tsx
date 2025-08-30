@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { Play, ShieldAlert } from "lucide-react";
+import { Play, ShieldAlert, MapPin, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAssistant } from "./layout";
 import { FcAssistant } from "react-icons/fc";
@@ -13,12 +13,15 @@ import { FaPause } from "react-icons/fa";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useLocation } from "@/hooks/use-location";
 
 export default function HomePage() {
   const router = useRouter();
   const { setIsAssistantOpen } = useAssistant();
   const { toast } = useToast();
   const [isActivated, setIsActivated] = useState(false);
+  const { location, isLocating } = useLocation();
 
   const handleActivateClick = () => {
     const newState = !isActivated;
@@ -45,12 +48,25 @@ export default function HomePage() {
         </Alert>
       )}
 
-      <div className="text-center mb-16">
+      <div className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-primary-foreground to-secondary-foreground text-transparent bg-clip-text">Your Priority, Our Safety</h1>
           <p className="text-muted-foreground mt-3 max-w-md mx-auto">Select an option below to get started on your journey to safety.</p>
       </div>
 
-      <div className="home-container">
+      <Card className="w-full max-w-lg mb-8 text-center">
+        <CardHeader>
+            <CardTitle className="text-xl">Live Risk Analysis</CardTitle>
+            <CardDescription>Real-time safety assessment of your current area.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <div className="flex items-center justify-center text-muted-foreground">
+                <p>Risk analysis feature coming soon.</p>
+            </div>
+        </CardContent>
+      </Card>
+
+
+      <div className="home-container mb-8">
         
         {/* Top Button: Report */}
         <button 
