@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAssistant } from "./layout";
 import { FcAssistant } from "react-icons/fc";
 import { TbMessageReportFilled } from "react-icons/tb";
+import { MdEmergencyShare } from "react-icons/md";
 
 export default function HomePage() {
   const router = useRouter();
@@ -69,7 +70,7 @@ export default function HomePage() {
             aria-label="Activate panic button"
         >
             <div className="flex flex-col items-center justify-center">
-                <ShieldAlert className="h-8 w-8" />
+                <MdEmergencyShare className="h-8 w-8" />
                 <span>Panic</span>
             </div>
         </button>
