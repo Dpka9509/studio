@@ -1,67 +1,22 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GoogleMap, useJsApiLoader, Marker, Polygon } from '@react-google-maps/api';
 import { useLocation } from "@/hooks/use-location";
 
 type RiskLevel = "high" | "moderate" | "low";
 
-const containerStyle = {
-  width: '100%',
-  height: '100%'
-};
-
-const riskZones = {
-    high: [
-        { lat: 34.05, lng: -118.25 },
-        { lat: 34.06, lng: -118.25 },
-        { lat: 34.06, lng: -118.24 },
-        { lat: 34.05, lng: -118.24 },
-    ],
-    moderate: [
-        { lat: 34.04, lng: -118.26 },
-        { lat: 34.05, lng: -118.26 },
-        { lat: 34.05, lng: -118.25 },
-        { lat: 34.04, lng: -118.25 },
-    ],
-    low: [
-        { lat: 34.06, lng: -118.26 },
-        { lat: 34.07, lng: -118.26 },
-        { lat: 34.07, lng: -118.25 },
-        { lat: 34.06, lng: -118.25 },
-    ]
-};
-
-const zoneOptions = {
-    high: {
-        fillColor: "red",
-        strokeColor: "red",
-        fillOpacity: 0.2,
-        strokeOpacity: 0.5,
-        strokeWeight: 2,
-    },
-    moderate: {
-        fillColor: "yellow",
-        strokeColor: "yellow",
-        fillOpacity: 0.2,
-        strokeOpacity: 0.5,
-        strokeWeight: 2,
-    },
-    low: {
-        fillColor: "green",
-        strokeColor: "green",
-        fillOpacity: 0.2,
-        strokeOpacity: 0.5,
-        strokeWeight: 2,
-    }
-};
+const Map = dynamic(() => import('@/components/Map'), { 
+    ssr: false,
+    loading: () => <div className="w-full h-full flex items-center justify-center bg-muted"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
+});
 
 export default function RiskZonesPage() {
   const [notifications, setNotifications] = useState({
@@ -71,12 +26,6 @@ export default function RiskZonesPage() {
   });
   const { toast } = useToast();
   const { location, isLocating } = useLocation();
-
-  const { isLoaded } = useJsApiLoader({
-    id: 'google-map-script',
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
-  });
-
 
   const handleToggle = (level: RiskLevel) => {
     setNotifications(prev => ({ ...prev, [level]: !prev[level] }));
@@ -101,18 +50,7 @@ export default function RiskZonesPage() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="aspect-video w-full bg-muted">
-             {isLoaded ? (
-                <GoogleMap
-                    mapContainerStyle={containerStyle}
-                    center={location || { lat: 34.0522, lng: -118.2437 }} // Default to LA
-                    zoom={13}
-                >
-                    {location && <Marker position={location} />}
-                    <Polygon paths={riskZones.high} options={zoneOptions.high} />
-                    <Polygon paths={riskZones.moderate} options={zoneOptions.moderate} />
-                    <Polygon paths={riskZones.low} options={zoneOptions.low} />
-                </GoogleMap>
-             ) : <div className="w-full h-full flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}
+             <Map />
           </div>
            <div className="flex items-center justify-center space-x-2 bg-muted/50 p-3">
               <MapPin className="h-5 w-5 text-muted-foreground" />
