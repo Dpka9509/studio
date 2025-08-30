@@ -93,12 +93,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <SidebarFooter>
             <SidebarMenu>
                <SidebarMenuItem>
-                  <button onClick={handleLogout} className="w-full">
-                      <SidebarMenuButton tooltip="Logout">
-                          <LogOut />
-                          <span className="group-data-[collapsible=icon]:hidden">Logout</span>
-                      </SidebarMenuButton>
-                  </button>
+                  <SidebarMenuButton onClick={handleLogout} className="w-full" tooltip="Logout">
+                      <LogOut />
+                      <span className="group-data-[collapsible=icon]:hidden">Logout</span>
+                  </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                  <Link href="/profile" className="w-full">
