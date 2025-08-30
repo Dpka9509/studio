@@ -16,7 +16,7 @@ import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 export default function EmergencyPage() {
   const [isAlertActive, setIsAlertActive] = useState(false);
   const { toast } = useToast();
-  const { location, isLocating } = useLocation();
+  const { location, placeName, isLocating } = useLocation();
   const [user] = useAuthState(auth);
   const locationUpdateInterval = useRef<NodeJS.Timeout | null>(null);
   
@@ -50,6 +50,7 @@ export default function EmergencyPage() {
                 lat: location.lat,
                 lng: location.lng,
             },
+            placeName: placeName,
             updatedAt: serverTimestamp(),
         }, { merge: true });
     } catch(error) {
@@ -148,7 +149,10 @@ export default function EmergencyPage() {
                           <span>Fetching location...</span>
                       </div>
                   ) : location ? (
-                       <span className="font-mono text-foreground">{location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
+                       <div className="flex flex-col items-center text-center">
+                          <span className="font-semibold text-foreground text-sm">{placeName || "Loading place name..."}</span>
+                          <span className="font-mono text-xs text-muted-foreground">{location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
+                       </div>
                   ) : (
                       <span className="text-red-500">Location not available</span>
                   )}

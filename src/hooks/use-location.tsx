@@ -13,6 +13,7 @@ type PermissionState = 'prompt' | 'granted' | 'denied' | 'checking';
 
 interface LocationContextType {
   location: LocationState;
+  placeName: string | null;
   permissionState: PermissionState;
   isLocating: boolean;
   requestPermission: () => void;
@@ -22,13 +23,31 @@ const LocationContext = createContext<LocationContextType | undefined>(undefined
 
 export const LocationProvider = ({ children }: { children: ReactNode }) => {
   const [location, setLocation] = useState<LocationState>(null);
+  const [placeName, setPlaceName] = useState<string | null>(null);
   const [permissionState, setPermissionState] = useState<PermissionState>('checking');
   const [isLocating, setIsLocating] = useState(false);
   const { toast } = useToast();
 
+  const fetchPlaceName = async (lat: number, lng: number) => {
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+      const data = await response.json();
+      if (data && data.display_name) {
+        setPlaceName(data.display_name);
+      } else {
+        setPlaceName("Could not determine place name.");
+      }
+    } catch (error) {
+      console.error("Error fetching place name:", error);
+      setPlaceName("Could not determine place name.");
+    }
+  };
+
   const handleSuccess = (position: GeolocationPosition) => {
     const { latitude, longitude } = position.coords;
-    setLocation({ lat: latitude, lng: longitude });
+    const newLocation = { lat: latitude, lng: longitude };
+    setLocation(newLocation);
+    fetchPlaceName(latitude, longitude);
     setPermissionState('granted');
     setIsLocating(false);
   };
@@ -37,6 +56,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
     console.warn("Could not get location:", error.message);
     setPermissionState('denied');
     setIsLocating(false);
+    setPlaceName(null);
     
     if (error.code !== error.PERMISSION_DENIED) {
       toast({
@@ -111,6 +131,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
 
   const value = {
     location,
+    placeName,
     permissionState,
     isLocating,
     requestPermission,

@@ -21,7 +21,7 @@ export default function HomePage() {
   const { setIsAssistantOpen } = useAssistant();
   const { toast } = useToast();
   const [isActivated, setIsActivated] = useState(false);
-  const { location, isLocating } = useLocation();
+  const { location, placeName, isLocating } = useLocation();
 
   const handleActivateClick = () => {
     const newState = !isActivated;
@@ -66,7 +66,10 @@ export default function HomePage() {
                         <span>Fetching location...</span>
                     </div>
                 ) : location ? (
-                     <span className="font-mono text-foreground">{location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
+                     <div className="flex flex-col items-center text-center">
+                        <span className="font-semibold text-foreground text-sm">{placeName || "Loading place name..."}</span>
+                        <span className="font-mono text-xs text-muted-foreground">{location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
+                     </div>
                 ) : (
                     <span className="text-red-500">Location not available.</span>
                 )}
