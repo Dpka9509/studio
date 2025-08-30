@@ -10,83 +10,140 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] bg-background p-4">
-      <div className="grid grid-cols-3 grid-rows-3 gap-8 w-full max-w-xs aspect-square">
-        
-        {/* Empty cells for diamond shape */}
-        <div className="col-start-1 row-start-1"></div>
-        <div className="col-start-3 row-start-1"></div>
-        <div className="col-start-1 row-start-3"></div>
-        <div className="col-start-3 row-start-3"></div>
+      <div className="home-container">
         
         {/* Top Button: Report */}
-        <div className="col-start-2 row-start-1 flex flex-col items-center justify-center">
-            <ActionButton 
-                icon={FileText} 
-                label="Report"
-                onClick={() => router.push('/add-experience')}
-                aria-label="Report an experience"
-            />
-        </div>
+        <button 
+            className="btn top"
+            onClick={() => router.push('/add-experience')}
+            aria-label="Report an experience"
+        >
+            <div className="flex flex-col items-center justify-center">
+                <FileText className="h-8 w-8" />
+                <span>Report</span>
+            </div>
+        </button>
 
         {/* Left Button: Microphone */}
-        <div className="col-start-1 row-start-2 flex flex-col items-center justify-center">
-            <ActionButton 
-                icon={Mic} 
-                label="Assistant"
-                aria-label="Use voice assistant"
-            />
-        </div>
+        <button 
+            className="btn left"
+            aria-label="Use voice assistant"
+        >
+             <div className="flex flex-col items-center justify-center">
+                <Mic className="h-8 w-8" />
+                <span>Assistant</span>
+            </div>
+        </button>
 
         {/* Center Button: Active */}
-        <div className="col-start-2 row-start-2 flex items-center justify-center">
-             <button
-                className={cn(
-                    "flex flex-col items-center justify-center w-32 h-32 rounded-full text-white font-bold shadow-lg transition-transform hover:scale-105",
-                    "bg-gradient-to-br from-orange-500 to-red-600 hover:from-orange-500 hover:to-red-500 shadow-orange-500/30"
-                )}
-                aria-label="Activate safety mode"
-             >
+        <button
+            className="btn center"
+            aria-label="Activate safety mode"
+         >
+            <div className="flex flex-col items-center justify-center">
                 <Play className="w-10 h-10 mb-1" />
                 <span className="text-lg tracking-wider">ACTIVE</span>
-             </button>
-        </div>
+            </div>
+         </button>
 
         {/* Right Button: Calling */}
-        <div className="col-start-3 row-start-2 flex flex-col items-center justify-center">
-            <ActionButton 
-                icon={Phone} 
-                label="Call"
-                onClick={() => window.location.href = 'tel:112'}
-                aria-label="Make an emergency call"
-            />
-        </div>
+        <button 
+            className="btn right"
+            onClick={() => window.location.href = 'tel:112'}
+            aria-label="Make an emergency call"
+        >
+            <div className="flex flex-col items-center justify-center">
+                <Phone className="h-8 w-8" />
+                <span>Call</span>
+            </div>
+        </button>
 
         {/* Bottom Button: Panic */}
-        <div className="col-start-2 row-start-3 flex flex-col items-center justify-center">
-            <ActionButton 
-                icon={ShieldAlert} 
-                label="Panic"
-                onClick={() => router.push('/emergency')}
-                aria-label="Activate panic button"
-            />
-        </div>
-
+        <button 
+            className="btn bottom"
+            onClick={() => router.push('/emergency')}
+            aria-label="Activate panic button"
+        >
+            <div className="flex flex-col items-center justify-center">
+                <ShieldAlert className="h-8 w-8" />
+                <span>Panic</span>
+            </div>
+        </button>
       </div>
+      <style jsx>{`
+        .home-container {
+          position: relative;
+          width: 300px;
+          height: 300px;
+          margin: 50px auto;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .btn {
+          position: absolute;
+          width: 80px;
+          height: 80px;
+          border-radius: 50%;
+          border: none;
+          color: white;
+          font-size: 14px;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+          transition: transform 0.2s;
+        }
+
+        .btn:hover {
+          transform: scale(1.1);
+        }
+
+        .btn > div > span {
+            margin-top: 4px;
+        }
+
+        /* Center Button (Bigger + Highlighted) */
+        .center {
+          width: 110px;
+          height: 110px;
+          background-color: #ff5722; /* orange/red */
+          font-size: 16px;
+          font-weight: bold;
+        }
+
+        /* Surrounding Buttons */
+        .top {
+          top: 10px;
+          left: 50%;
+          transform: translateX(-50%);
+          background-color: #2196f3; /* blue */
+        }
+
+        .bottom {
+          bottom: 10px;
+          left: 50%;
+          transform: translateX(-50%);
+          background-color: #f44336; /* red */
+        }
+
+        .left {
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          background-color: #4caf50; /* green */
+        }
+
+        .right {
+          right: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          background-color: #9c27b0; /* purple */
+        }
+      `}</style>
     </div>
-  );
-}
-
-function ActionButton({ icon: Icon, label, onClick, ...props }: { icon: React.ElementType, label: string, onClick?: () => void, 'aria-label': string }) {
-  return (
-    <button
-        onClick={onClick}
-        className="flex flex-col items-center justify-center space-y-2 text-center w-24 h-24 group"
-        {...props}
-    >
-      <div className="flex items-center justify-center w-16 h-16 bg-secondary text-secondary-foreground rounded-full shadow-md transition-all duration-300 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-lg">
-        <Icon className="h-8 w-8" />
-      </div>
-      <span className="text-sm font-medium text-muted-foreground transition-colors group-hover:text-foreground">{label}</span>
-    </button>
   );
 }
