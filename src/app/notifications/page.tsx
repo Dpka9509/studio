@@ -48,31 +48,31 @@ const getNotificationStyle = (type: string) => {
         case "high-risk":
             return {
                 icon: ShieldAlert,
-                className: "bg-destructive/10 border-destructive/50 text-destructive-foreground",
-                iconClassName: "text-destructive"
+                className: "border-red-500/50 bg-red-500/10",
+                iconClassName: "text-red-500"
             };
         case "moderate-risk":
             return {
                 icon: Shield,
-                className: "bg-yellow-500/10 border-yellow-500/50 text-yellow-foreground",
+                className: "border-yellow-500/50 bg-yellow-500/10",
                 iconClassName: "text-yellow-500"
             };
         case "safe-zone":
             return {
                 icon: ShieldCheck,
-                className: "bg-green-500/10 border-green-500/50 text-green-foreground",
+                className: "border-green-500/50 bg-green-500/10",
                 iconClassName: "text-green-500"
             };
         case "safety-check":
             return {
                 icon: ShieldQuestion,
-                className: "bg-yellow-500/10 border-yellow-500/50 text-yellow-foreground",
+                className: "border-yellow-500/50 bg-yellow-500/10",
                 iconClassName: "text-yellow-500"
             };
         default:
              return {
                 icon: Bell,
-                className: "bg-secondary",
+                className: "border-border bg-secondary",
                 iconClassName: "text-secondary-foreground"
             };
     }
@@ -85,38 +85,28 @@ export default function NotificationsPage() {
           <Bell className="h-8 w-8"/>
           <h1 className="text-3xl font-bold">Notifications</h1>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Alerts</CardTitle>
-          <CardDescription>
-            Here is a log of your recent safety notifications.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <div className="space-y-4">
-                {notifications.map((notification) => {
-                    const styles = getNotificationStyle(notification.type);
-                    const Icon = styles.icon;
-                    return (
-                        <div key={notification.id} className={cn("flex flex-col gap-4 p-4 rounded-lg border", styles.className)}>
-                             <div className="flex items-start gap-4">
-                                <div className={cn("p-2 rounded-full bg-background mt-1", styles.iconClassName)}>
-                                    <Icon className="h-6 w-6" />
-                                </div>
-                                <div className="flex-1">
-                                    <div className="flex justify-between items-center">
-                                        <h3 className="font-semibold">{notification.title}</h3>
-                                        <p className="text-xs text-muted-foreground">{notification.timestamp}</p>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground mt-1">{notification.description}</p>
-                                </div>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+          {notifications.map((notification) => {
+              const styles = getNotificationStyle(notification.type);
+              const Icon = styles.icon;
+              return (
+                  <Card key={notification.id} className={cn("overflow-hidden", styles.className)}>
+                      <CardContent className="p-4 flex items-start gap-4">
+                           <div className={cn("p-2 rounded-full bg-background/70 mt-1", styles.iconClassName)}>
+                                <Icon className="h-6 w-6" />
+                           </div>
+                           <div className="flex-1">
+                               <div className="flex justify-between items-center">
+                                   <h3 className="font-semibold text-card-foreground">{notification.title}</h3>
+                                   <p className="text-xs text-muted-foreground">{notification.timestamp}</p>
+                               </div>
+                               <p className="text-sm text-muted-foreground mt-1">{notification.description}</p>
+                           </div>
+                      </CardContent>
+                  </Card>
+              );
+          })}
+      </div>
     </div>
   );
 }
