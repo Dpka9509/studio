@@ -109,11 +109,11 @@ export default function StaffSignupPage() {
 
       toast({
         title: "Staff Account Created",
-        description: "The new staff account has been successfully created.",
+        description: "The new staff account has been successfully created. You can now log in.",
       });
       
-      // 4. Redirect to admin panel
-      router.push("/admin");
+      // 4. Redirect to staff login page
+      router.push("/staff-login");
 
     } catch (error: any) {
       console.error("Staff signup failed:", error);
