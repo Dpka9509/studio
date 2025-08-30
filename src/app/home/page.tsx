@@ -1,12 +1,13 @@
 
 "use client";
 
-import { Phone, ShieldAlert, FileText, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAssistant } from "./layout";
 import { FcAssistant } from "react-icons/fc";
 import { TbMessageReportFilled } from "react-icons/tb";
 import { MdEmergencyShare } from "react-icons/md";
+import { IoCallSharp } from "react-icons/io5";
 
 export default function HomePage() {
   const router = useRouter();
@@ -58,7 +59,7 @@ export default function HomePage() {
             aria-label="Make an emergency call"
         >
             <div className="flex flex-col items-center justify-center">
-                <Phone className="h-8 w-8" />
+                <IoCallSharp className="h-8 w-8" />
                 <span>Call</span>
             </div>
         </button>
