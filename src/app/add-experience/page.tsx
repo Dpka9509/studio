@@ -131,7 +131,7 @@ export default function AddExperiencePage() {
             mediaUrl = await uploadImage(formData);
         }
 
-        await addDoc(collection(db, "experiences"), {
+        const experienceDoc = await addDoc(collection(db, "experiences"), {
             authorId: user.uid,
             authorName: user.displayName || "Anonymous",
             authorAvatar: user.photoURL || "",
@@ -142,6 +142,17 @@ export default function AddExperiencePage() {
             createdAt: serverTimestamp(),
             likes: 0,
             comments: [],
+        });
+
+        // Create a notification for the new experience report
+        await addDoc(collection(db, "notifications"), {
+            type: "new_report",
+            title: "New Incident Report",
+            message: `A new report titled "${values.title}" was submitted by ${user.displayName || "Anonymous"}.`,
+            userId: user.uid,
+            experienceId: experienceDoc.id,
+            createdAt: serverTimestamp(),
+            read: false,
         });
 
         toast({

@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc, collection, query, where, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { Loader2, User, LogOut, LayoutDashboard, BarChartBig, Bell, MessageSquare, Settings, Home, Search } from 'lucide-react';
+import { Loader2, User, LogOut, LayoutDashboard, BarChartBig, Bell, MessageSquare, Settings, Home, Search, TriangleAlert } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from 'next/link';
@@ -22,7 +22,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [isStaff, setIsStaff] = useState(false);
   const [isVerifying, setIsVerifying] = useState(true);
-  const [panicCount, setPanicCount] = useState(0);
+  const [notificationCount, setNotificationCount] = useState(0);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -58,12 +58,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }, [user, loading, router, toast]);
 
   useEffect(() => {
-    // Listen for active panic alerts
-    const alertsCollection = collection(db, "panic_alerts");
-    const q = query(alertsCollection, where("active", "==", true));
+    // Listen for unread notifications
+    const notificationsCollection = collection(db, "notifications");
+    const q = query(notificationsCollection, where("read", "==", false));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
-        setPanicCount(snapshot.size);
+        setNotificationCount(snapshot.size);
     });
 
     return () => unsubscribe();
@@ -95,7 +95,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <SidebarHeader className="p-4">
             <div className="flex items-center gap-2">
                 <div className="p-2 rounded-lg bg-primary text-primary-foreground">
-                    <User className="h-6 w-6"/>
+                    <TriangleAlert className="h-6 w-6"/>
                 </div>
                 <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                     <span className="font-semibold text-lg">Admin Panel</span>
@@ -142,17 +142,17 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                     className="w-full rounded-lg bg-muted pl-8 md:w-[200px] lg:w-[320px]"
                 />
             </div>
-            <div className="relative">
+            <Link href="/admin/notifications" className="relative">
                 <Button variant="ghost" size="icon" className="rounded-full">
                     <Bell className="h-5 w-5" />
                     <span className="sr-only">Toggle notifications</span>
                 </Button>
-                {panicCount > 0 && (
+                {notificationCount > 0 && (
                     <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full animate-pulse">
-                        {panicCount}
+                        {notificationCount}
                     </span>
                 )}
-            </div>
+            </Link>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="rounded-full">
@@ -185,7 +185,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 function AdminSidebarMenu() {
     const pathname = usePathname();
     const navItems = [
-      { href: "/home", icon: Home, label: "Home" },
+      { href: "/home", icon: Home, label: "User Home" },
       { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
       { href: "/admin/incidents", icon: BarChartBig, label: "Incidents" },
       { href: "/admin/notifications", icon: Bell, label: "Notifications" },

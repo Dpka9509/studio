@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useLocation } from "@/hooks/use-location";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, db } from "@/lib/firebase";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp, addDoc, collection } from "firebase/firestore";
 
 export default function EmergencyPage() {
   const [isAlertActive, setIsAlertActive] = useState(false);
@@ -41,7 +41,7 @@ export default function EmergencyPage() {
 
     try {
         const alertRef = doc(db, "panic_alerts", user.uid);
-        await setDoc(alertRef, {
+        const alertData = {
             active,
             userId: user.uid,
             userName: user.displayName,
@@ -52,7 +52,20 @@ export default function EmergencyPage() {
             },
             placeName: placeName,
             updatedAt: serverTimestamp(),
-        }, { merge: true });
+        };
+        await setDoc(alertRef, alertData, { merge: true });
+
+        // Create a notification only when the alert is first activated
+        if (active) {
+            await addDoc(collection(db, "notifications"), {
+                type: "panic_alert",
+                title: "Panic Alert Activated!",
+                message: `${user.displayName || "A user"} has activated their panic button at ${placeName || 'an unknown location'}.`,
+                userId: user.uid,
+                createdAt: serverTimestamp(),
+                read: false,
+            });
+        }
     } catch(error) {
         console.error("Failed to update panic state", error);
         toast({
@@ -87,7 +100,14 @@ export default function EmergencyPage() {
       updatePanicState(true);
       // Then update every 10 seconds
       locationUpdateInterval.current = setInterval(() => {
-          updatePanicState(true);
+          // This periodic update does not create new notifications
+          if (!user || !location) return;
+          const alertRef = doc(db, "panic_alerts", user.uid);
+          setDoc(alertRef, {
+              location: { lat: location.lat, lng: location.lng },
+              placeName: placeName,
+              updatedAt: serverTimestamp()
+          }, { merge: true });
       }, 10000);
 
     } else {
