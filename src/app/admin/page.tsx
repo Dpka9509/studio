@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ShieldAlert, FileText, User, MapPin, MoreHorizontal } from "lucide-react";
+import { ShieldAlert, FileText, User, MapPin, MoreHorizontal, Activity, Users, FileWarning } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
@@ -60,7 +60,7 @@ const initialUserReports = [
 
 type ReportStatus = "New" | "In Progress" | "Resolved" | "Closed";
 
-export default function AdminPage() {
+export default function AdminDashboardPage() {
   const { toast } = useToast();
   const [panicAlerts, setPanicAlerts] = useState(initialPanicAlerts);
   const [userReports, setUserReports] = useState(initialUserReports);
@@ -88,131 +88,176 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="container max-w-6xl py-8 space-y-8">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <ShieldAlert className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold">Staff Panel</h1>
+    <div className="flex flex-1 flex-col gap-4 md:gap-8">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Active Alerts
+              </CardTitle>
+              <ShieldAlert className="h-4 w-4 text-muted-foreground text-destructive" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-destructive">+{initialPanicAlerts.length}</div>
+              <p className="text-xs text-muted-foreground">
+                Live alerts needing immediate attention
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                New Reports
+              </CardTitle>
+              <FileWarning className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">+{initialUserReports.filter(r => r.status === 'New').length}</div>
+              <p className="text-xs text-muted-foreground">
+                Unassigned reports from users
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">+2350</div>
+              <p className="text-xs text-muted-foreground">
+                +180.1% from last month
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">
+                Safety Score
+              </CardTitle>
+              <Activity className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">+92.5%</div>
+              <p className="text-xs text-muted-foreground">
+                Based on recent incident reports
+              </p>
+            </CardContent>
+          </Card>
         </div>
-        <div className="flex gap-2">
-            <Link href="/incidents"><Button variant="outline">View Incidents</Button></Link>
-            <Link href="/report"><Button>File a Report</Button></Link>
+        <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+          <Card className="xl:col-span-2">
+             <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ShieldAlert className="text-destructive"/>
+                Live Panic Alerts
+              </CardTitle>
+              <CardDescription>
+                Real-time alerts from users in distress. Respond immediately.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Location</TableHead>
+                    <TableHead>Timestamp</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {panicAlerts.map((alert) => (
+                    <TableRow key={alert.id} className="font-medium bg-destructive/10 hover:bg-destructive/20">
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                            <User className="h-5 w-5"/>
+                            <span>{alert.user.name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4" />
+                          <a 
+                            href={`https://www.google.com/maps?q=${alert.location}`} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="underline hover:text-primary"
+                          >
+                            {alert.location}
+                          </a>
+                        </div>
+                      </TableCell>
+                      <TableCell>{alert.timestamp}</TableCell>
+                       <TableCell>
+                          <Button variant="outline" size="sm">Acknowledge</Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+           <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText />
+                Recent User Reports
+              </CardTitle>
+               <div className="flex justify-between items-center">
+                 <CardDescription>
+                    Incidents and feedback from users.
+                  </CardDescription>
+                  <Link href="/incidents">
+                    <Button variant="outline" size="sm">View All</Button>
+                  </Link>
+               </div>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {userReports.slice(0, 5).map((report) => (
+                    <TableRow key={report.id}>
+                      <TableCell>
+                        <div className="font-medium">{report.user.name}</div>
+                        <div className="text-sm text-muted-foreground">{report.user.email}</div>
+                      </TableCell>
+                      <TableCell>
+                          <Badge variant="secondary">{report.type}</Badge>
+                      </TableCell>
+                      <TableCell>
+                         <Badge variant={getStatusBadgeVariant(report.status as ReportStatus)}>{report.status}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Actions</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleStatusChange(report.id, "In Progress")}>Mark as In Progress</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleStatusChange(report.id, "Resolved")}>Mark as Resolved</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleStatusChange(report.id, "Closed")}>Mark as Closed</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </div>
-      </div>
-
-      {/* Panic Alerts Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldAlert className="text-destructive"/>
-            Live Panic Alerts
-          </CardTitle>
-          <CardDescription>
-            Real-time alerts from users in distress. Respond immediately.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Timestamp</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {panicAlerts.map((alert) => (
-                <TableRow key={alert.id} className="font-medium bg-destructive/10 hover:bg-destructive/20">
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                        <User className="h-5 w-5"/>
-                        <span>{alert.user.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4" />
-                      <a 
-                        href={`https://www.google.com/maps?q=${alert.location}`} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="underline hover:text-primary"
-                      >
-                        {alert.location}
-                      </a>
-                    </div>
-                  </TableCell>
-                  <TableCell>{alert.timestamp}</TableCell>
-                   <TableCell>
-                      <Button variant="outline" size="sm">Acknowledge</Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-
-      {/* User Reports Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText />
-            User Reports
-          </CardTitle>
-          <CardDescription>
-            Incidents and feedback submitted by users. Manage and update their status.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead>Report Type</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {userReports.map((report) => (
-                <TableRow key={report.id}>
-                  <TableCell>
-                    <div className="font-medium">{report.user.name}</div>
-                    <div className="text-sm text-muted-foreground">{report.user.email}</div>
-                  </TableCell>
-                  <TableCell>
-                      <Badge variant="secondary">{report.type}</Badge>
-                  </TableCell>
-                  <TableCell className="max-w-xs truncate">{report.description}</TableCell>
-                  <TableCell>{report.date}</TableCell>
-                  <TableCell>
-                     <Badge variant={getStatusBadgeVariant(report.status as ReportStatus)}>{report.status}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Actions</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleStatusChange(report.id, "In Progress")}>Mark as In Progress</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleStatusChange(report.id, "Resolved")}>Mark as Resolved</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleStatusChange(report.id, "Closed")}>Mark as Closed</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
     </div>
   );
 }
