@@ -75,7 +75,7 @@ export default function RiskZonesPage() {
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
-  })
+  });
 
   const handleToggle = (level: RiskLevel) => {
     setNotifications(prev => ({ ...prev, [level]: !prev[level] }));
