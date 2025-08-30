@@ -1,39 +1,102 @@
 
 "use client";
 
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { User, Edit, Lock, Bell, Globe, LogOut, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { User, Edit, Lock, Bell, Globe, LogOut, ChevronRight, Save, XCircle, Camera } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function ProfilePage() {
   const router = useRouter();
+  const [isEditing, setIsEditing] = useState(false);
+  const [name, setName] = useState("John Doe");
+  const [email, setEmail] = useState("john.doe@example.com");
+  const [profilePhoto, setProfilePhoto] = useState("https://picsum.photos/200");
 
   const handleLogout = () => {
     console.log("User logged out");
     router.push("/");
   };
 
+  const handleSave = () => {
+    // Here you would typically make an API call to save the data
+    console.log("Saving profile:", { name, email });
+    setIsEditing(false);
+  };
+  
+  const handleCancel = () => {
+    // Reset to original values if needed, for now just exit editing mode
+    setIsEditing(false);
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfilePhoto(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="container max-w-2xl py-8">
       <div className="flex flex-col items-center gap-4 mb-8">
-        <Avatar className="w-24 h-24 border-4 border-background shadow-lg">
-          <AvatarImage src="https://picsum.photos/200" alt="User profile photo" data-ai-hint="person face" />
-          <AvatarFallback>
-            <User className="w-10 h-10" />
-          </AvatarFallback>
-        </Avatar>
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">John Doe</h1>
-          <p className="text-muted-foreground">john.doe@example.com</p>
+        <div className="relative">
+          <Avatar className="w-24 h-24 border-4 border-background shadow-lg">
+            <AvatarImage src={profilePhoto} alt="User profile photo" data-ai-hint="person face" />
+            <AvatarFallback>
+              <User className="w-10 h-10" />
+            </AvatarFallback>
+          </Avatar>
+          {isEditing && (
+            <label htmlFor="photo-upload" className="absolute -bottom-2 -right-2 bg-primary text-primary-foreground rounded-full p-2 cursor-pointer hover:bg-primary/90 transition-colors">
+              <Camera className="w-4 h-4" />
+              <input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} />
+            </label>
+          )}
         </div>
-        <Button size="sm">
-          <Edit className="mr-2 h-4 w-4" />
-          Edit Profile
-        </Button>
+        <div className="text-center">
+            {isEditing ? (
+              <div className="grid gap-4 mt-4 w-full max-w-sm">
+                 <div>
+                    <Label htmlFor="name" className="sr-only">Name</Label>
+                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="text-center text-2xl font-bold h-12" />
+                 </div>
+                 <div>
+                    <Label htmlFor="email" className="sr-only">Email</Label>
+                    <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="text-center text-muted-foreground h-10" />
+                 </div>
+              </div>
+            ) : (
+              <>
+                <h1 className="text-2xl font-bold">{name}</h1>
+                <p className="text-muted-foreground">{email}</p>
+              </>
+            )}
+        </div>
+        
+        {isEditing ? (
+          <div className="flex gap-2 mt-4">
+            <Button onClick={handleSave}>
+              <Save className="mr-2 h-4 w-4" /> Save Changes
+            </Button>
+            <Button variant="outline" onClick={handleCancel}>
+               <XCircle className="mr-2 h-4 w-4" /> Cancel
+            </Button>
+          </div>
+        ) : (
+          <Button size="sm" onClick={() => setIsEditing(true)}>
+            <Edit className="mr-2 h-4 w-4" />
+            Edit Profile
+          </Button>
+        )}
       </div>
 
       <Card>
