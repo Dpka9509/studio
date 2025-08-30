@@ -61,7 +61,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   if (isVerifying) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-12 w-12 animate-spin" />
         <p className="ml-4">Verifying access...</p>
       </div>
@@ -115,7 +115,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
-        <main className="flex-1 md:ml-[var(--sidebar-width-icon)] p-4 sm:p-6">
+        <main className="flex-1 md:ml-[var(--sidebar-width-icon)] p-4 sm:p-6 bg-background">
             {children}
         </main>
       </div>
