@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Star, MessageSquare } from "lucide-react";
+import { Loader2, Star, FileText } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
@@ -27,7 +27,7 @@ interface Experience {
   };
 }
 
-export default function AdminMessagesPage() {
+export default function AdminReportsPage() {
   const [reports, setReports] = useState<Experience[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -59,8 +59,8 @@ export default function AdminMessagesPage() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-            <MessageSquare />
-            User Reports & Messages
+            <FileText />
+            User Reports
         </CardTitle>
         <CardDescription>Review all submitted incident reports and feedback from users.</CardDescription>
       </CardHeader>
@@ -71,7 +71,7 @@ export default function AdminMessagesPage() {
           </div>
         ) : reports.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground">
-             <MessageSquare className="h-12 w-12 mb-4" />
+             <FileText className="h-12 w-12 mb-4" />
              <p className="text-lg font-medium">No Reports Yet</p>
              <p>New user reports will appear here.</p>
           </div>
