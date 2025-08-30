@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Home, User, ShieldAlert, FileText, Settings, Mic } from "lucide-react";
+import { Home, User, ShieldAlert, Settings, Mic } from "lucide-react";
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -45,15 +45,7 @@ export default function HomeLayout({
       <main className="flex-1 pb-20">{children}</main>
       <footer className="fixed bottom-0 left-0 right-0 z-50">
         <div className="relative max-w-lg mx-auto">
-          <Button 
-            className="absolute -top-16 right-4 rounded-full w-16 h-16 shadow-lg"
-            size="icon"
-            onClick={() => setIsAssistantOpen(true)}
-            aria-label="Open Voice Assistant"
-          >
-            <Mic className="h-8 w-8" />
-          </Button>
-          <nav className="grid grid-cols-3 items-center h-16 bg-background/95 backdrop-blur-sm border-t">
+          <nav className="relative grid grid-cols-3 items-center h-16 bg-background/95 backdrop-blur-sm border-t">
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -69,6 +61,16 @@ export default function HomeLayout({
                 <span className="text-xs">{item.label}</span>
               </Link>
             ))}
+             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <Button 
+                    className="rounded-full w-16 h-16 shadow-lg bg-primary text-primary-foreground hover:bg-primary/90"
+                    size="icon"
+                    onClick={() => setIsAssistantOpen(true)}
+                    aria-label="Open Voice Assistant"
+                  >
+                    <Mic className="h-8 w-8" />
+                  </Button>
+             </div>
           </nav>
         </div>
       </footer>
