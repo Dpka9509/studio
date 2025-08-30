@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc, collection, query, where, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { Loader2, User, LogOut, LayoutDashboard, Bell, Settings, Home, Search, TriangleAlert, FileText } from 'lucide-react';
+import { Loader2, User, LogOut, LayoutDashboard, Bell, Settings, Home, Search, TriangleAlert, FileText, Users } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from 'next/link';
@@ -189,6 +189,7 @@ function AdminSidebarMenu() {
       { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
       { href: "/admin/incidents", icon: TriangleAlert, label: "Incidents" },
       { href: "/admin/reports", icon: FileText, label: "Reports" },
+      { href: "/admin/users", icon: Users, label: "User Management" },
       { href: "/admin/notifications", icon: Bell, label: "Notifications" },
       { href: "/admin/settings", icon: Settings, label: "Settings" },
     ];
@@ -208,3 +209,5 @@ function AdminSidebarMenu() {
         </SidebarMenu>
     )
 }
+
+    
