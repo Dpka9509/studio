@@ -147,7 +147,7 @@ export default function AddExperiencePage() {
     <main className="container max-w-2xl py-8">
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle className="text-2xl font-bold">Add Your Experience</CardTitle>
+          <CardTitle className="text-2xl font-bold">Share Your Experience</CardTitle>
           <CardDescription>
             Share your experience to let others know about your safety experience to help them stay informed.
           </CardDescription>
@@ -284,3 +284,5 @@ export default function AddExperiencePage() {
     </main>
   );
 }
+
+    
