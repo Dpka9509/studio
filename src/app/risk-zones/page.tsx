@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleMap, useJsApiLoader, Marker, Polygon } from '@react-google-maps/api';
+import { useLocation } from "@/hooks/use-location";
 
 type RiskLevel = "high" | "moderate" | "low";
 
@@ -63,44 +64,19 @@ const zoneOptions = {
 };
 
 export default function RiskZonesPage() {
-  const [location, setLocation] = useState<{lat: number, lng: number} | null>(null);
-  const [isLocating, setIsLocating] = useState(true);
   const [notifications, setNotifications] = useState({
     high: true,
     moderate: true,
     low: false,
   });
   const { toast } = useToast();
+  const { location, isLocating } = useLocation();
 
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
   });
 
-  useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(position => {
-        setLocation({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude
-        });
-        setIsLocating(false);
-      }, () => {
-        setIsLocating(false);
-        toast({
-          variant: "destructive",
-          title: "Location Unavailable",
-          description: "Could not fetch your location."
-        });
-      });
-    } else {
-        setIsLocating(false);
-        toast({
-          variant: "destructive",
-          title: "Geolocation not supported"
-        });
-    }
-  }, [toast]);
 
   const handleToggle = (level: RiskLevel) => {
     setNotifications(prev => ({ ...prev, [level]: !prev[level] }));
@@ -179,7 +155,7 @@ export default function RiskZonesPage() {
   <CardHeader> 
     <CardTitle>Test Notifications</CardTitle> 
     <CardDescription>Simulate entering a risk zone to test your notification settings.</CardDescription> 
-  </CardHeader>   {/* ✅ Correct closing tag */}
+  </CardHeader>
   <CardContent className="flex flex-wrap gap-4"> 
     <Button variant="destructive" onClick={() => simulateZoneEntry('high')}>Test High Risk</Button> 
     <Button className="bg-yellow-500 hover:bg-yellow-600 text-black" onClick={() => simulateZoneEntry('moderate')}>Test Moderate Risk</Button> 
