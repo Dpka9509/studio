@@ -82,7 +82,7 @@ export default function StaffLoginPage() {
           title: "Staff Login Successful",
           description: "Welcome to the Staff Panel.",
         });
-        // The useEffect will handle the redirect
+        router.push("/admin");
       } else {
         await auth.signOut();
         toast({
