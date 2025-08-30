@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -53,7 +54,7 @@ export default function LoginPage() {
         <Card className="shadow-lg">
           <CardHeader className="space-y-1 text-center p-6">
             <CardTitle className="text-2xl font-bold tracking-tight">
-              User Login
+              Rapid Reach
             </CardTitle>
             <CardDescription>
               Enter your credentials to access your account.
