@@ -42,7 +42,7 @@ export default function HomePage() {
           icon={Map}
           title="Nearby Police"
           description="Find the nearest police stations on the map."
-          onClick={() => {}}
+          onClick={() => router.push('/nearby-police')}
         />
         <ActionCard
           icon={FileText}
