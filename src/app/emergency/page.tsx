@@ -16,8 +16,10 @@ export default function EmergencyPage() {
   const { location, isLocating } = useLocation();
 
   const handlePanicClick = () => {
-    setIsAlertActive(prevState => !prevState);
-    if (!isAlertActive) {
+    const newAlertState = !isAlertActive;
+    setIsAlertActive(newAlertState);
+    
+    if (newAlertState) {
       toast({
         title: "Emergency Alert Activated",
         description: "Your location has been shared with authorities. Help is on the way.",
