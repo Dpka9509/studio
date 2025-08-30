@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { Camera, Eye, EyeOff, User, Phone } from "lucide-react";
+import { Camera, Eye, EyeOff, User, Phone, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
@@ -284,6 +284,7 @@ export default function SignupPage() {
                   )}
                 />
                 <Button type="submit" className="w-full !mt-6" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {form.formState.isSubmitting ? "Signing up..." : "Sign Up"}
                 </Button>
               </form>
