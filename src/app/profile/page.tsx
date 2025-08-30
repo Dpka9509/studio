@@ -1,31 +1,49 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { User, Edit, Lock, Bell, Globe, LogOut, ChevronRight, Save, XCircle, Camera } from "lucide-react";
+import { User, Edit, Lock, Bell, Globe, LogOut, ChevronRight, Save, XCircle, Camera, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth, db } from "@/lib/firebase";
+import { signOut, updateProfile } from "firebase/auth";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { uploadImage } from "../actions/cloudinary";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const [isEditing, setIsEditing] = useState(false);
+  const { toast } = useToast();
+  const [user, loading] = useAuthState(auth);
   
-  // State for profile data
-  const [name, setName] = useState("John Doe");
-  const [email, setEmail] = useState("john.doe@example.com");
-  const [profilePhoto, setProfilePhoto] = useState("https://picsum.photos/200");
+  const [isEditing, setIsEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [profilePhoto, setProfilePhoto] = useState("");
   
   // Temporary state while editing
-  const [tempName, setTempName] = useState(name);
-  const [tempEmail, setTempEmail] = useState(email);
+  const [tempName, setTempName] = useState("");
+  const [tempEmail, setTempEmail] = useState("");
+  const [newPhotoFile, setNewPhotoFile] = useState<File | null>(null);
+  const [newPhotoPreview, setNewPhotoPreview] = useState<string | null>(null);
 
-  const handleLogout = () => {
-    console.log("User logged out");
+  useEffect(() => {
+    if (user) {
+      setName(user.displayName || "");
+      setEmail(user.email || "");
+      setProfilePhoto(user.photoURL || "");
+    }
+  }, [user]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    toast({ title: "Logged Out Successfully" });
     router.push("/");
   };
 
@@ -35,36 +53,80 @@ export default function ProfilePage() {
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    // Here you would typically make an API call to save the data
-    setName(tempName);
-    setEmail(tempEmail);
-    console.log("Saving profile:", { name: tempName, email: tempEmail });
-    setIsEditing(false);
-  };
-  
   const handleCancel = () => {
-    // Reset temporary state and exit editing mode
+    setNewPhotoFile(null);
+    setNewPhotoPreview(null);
     setIsEditing(false);
   };
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setNewPhotoFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
-        setProfilePhoto(reader.result as string);
+        setNewPhotoPreview(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
+
+  const handleSave = async () => {
+    if (!user) return;
+    try {
+      let photoURL = profilePhoto;
+
+      // Upload new photo if one was selected
+      if (newPhotoFile) {
+        const formData = new FormData();
+        formData.append("file", newPhotoFile);
+        formData.append("folder", `profilePhotos/users/${user.uid}`);
+        photoURL = await uploadImage(formData);
+        setProfilePhoto(photoURL);
+      }
+
+      // Update Firebase Auth profile
+      await updateProfile(user, {
+        displayName: tempName,
+        photoURL: photoURL,
+      });
+
+      // Update Firestore document
+      const userDocRef = doc(db, "users", user.uid);
+      await updateDoc(userDocRef, {
+        name: tempName,
+        email: tempEmail, // Note: changing email in Firestore, not in Auth
+        photoURL: photoURL,
+      });
+      
+      setName(tempName);
+      setEmail(tempEmail);
+      
+      toast({ title: "Profile Updated", description: "Your changes have been saved." });
+      setIsEditing(false);
+      setNewPhotoFile(null);
+      setNewPhotoPreview(null);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast({ variant: "destructive", title: "Update Failed", description: "Could not save your changes." });
+    }
+  };
+  
+  if (loading) {
+    return <div className="flex h-screen items-center justify-center"><Loader2 className="h-12 w-12 animate-spin"/></div>
+  }
+  
+  if (!user) {
+    router.push("/");
+    return null;
+  }
 
   return (
     <div className="container max-w-2xl py-8">
       <div className="flex flex-col items-center gap-4 mb-8">
         <div className="relative">
           <Avatar className="w-24 h-24 border-4 border-background shadow-lg">
-            <AvatarImage src={profilePhoto} alt="User profile photo" data-ai-hint="person face" />
+            <AvatarImage src={newPhotoPreview || profilePhoto} alt="User profile photo" data-ai-hint="person face" />
             <AvatarFallback>
               <User className="w-10 h-10" />
             </AvatarFallback>

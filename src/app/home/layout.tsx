@@ -4,13 +4,18 @@
 import Link from "next/link";
 import { Home, User, Settings, Mic, TriangleAlert, Bell, Users, Clock, ShieldAlert, FileText } from "lucide-react";
 import { MdOutlineEmergencyShare, MdHistoryToggleOff } from "react-icons/md";
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useState, createContext, useContext, ReactNode } from "react";
+import { useState, createContext, useContext, ReactNode, useEffect } from "react";
 import VoiceAssistant from "@/components/VoiceAssistant";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { auth, db } from "@/lib/firebase";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { doc, getDoc } from "firebase/firestore";
+import { Loader2 } from "lucide-react";
+
 
 interface AssistantContextType {
   isAssistantOpen: boolean;
@@ -43,7 +48,26 @@ export default function HomeLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
+  const [user, loading, error] = useAuthState(auth);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/");
+    }
+  }, [user, loading, router]);
+  
+  if (loading) {
+      return (
+          <div className="flex h-screen items-center justify-center">
+              <Loader2 className="h-12 w-12 animate-spin" />
+          </div>
+      );
+  }
+
+  if (!user) {
+      return null;
+  }
   
   return (
     <AssistantProvider>
@@ -83,8 +107,8 @@ export default function HomeLayout({
                     <Link href="/profile" className="w-full">
                       <SidebarMenuButton>
                         <Avatar className="size-8">
-                          <AvatarImage src="https://picsum.photos/100" />
-                          <AvatarFallback>U</AvatarFallback>
+                          <AvatarImage src={user.photoURL ?? "https://picsum.photos/100"} />
+                          <AvatarFallback>{user.displayName?.charAt(0) ?? "U"}</AvatarFallback>
                         </Avatar>
                       </SidebarMenuButton>
                     </Link>

@@ -9,11 +9,13 @@ import {
   Search,
   Settings,
   LayoutDashboard,
-  ShieldAlert
+  ShieldAlert,
+  Loader2,
+  LogOut,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -25,6 +27,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth, db } from "@/lib/firebase";
+import { useEffect, useState } from "react";
+import { doc, getDoc } from "firebase/firestore";
+import { signOut } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminLayout({
   children,
@@ -32,6 +40,45 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
+  const [user, loading] = useAuthState(auth);
+  const [isStaff, setIsStaff] = useState(false);
+  const [isCheckingRole, setIsCheckingRole] = useState(true);
+
+  useEffect(() => {
+    const checkRole = async () => {
+      if (user) {
+        const userDocRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists() && userDoc.data().role === "staff") {
+          setIsStaff(true);
+        } else {
+          // Not a staff member, redirect them.
+          router.push("/home");
+          toast({
+            variant: "destructive",
+            title: "Access Denied",
+            description: "You do not have permission to view this page.",
+          });
+        }
+      } else if (!loading) {
+        // Not logged in
+        router.push("/staff-login");
+      }
+      setIsCheckingRole(false);
+    };
+
+    if (!loading) {
+      checkRole();
+    }
+  }, [user, loading, router, toast]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    toast({ title: "Logged Out" });
+    router.push("/staff-login");
+  };
 
   const navItems = [
     { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
@@ -39,6 +86,18 @@ export default function AdminLayout({
     { href: "/admin/reports", icon: FileText, label: "Reports" },
     { href: "/admin/notifications", icon: Bell, label: "Notifications" },
   ];
+  
+  if (loading || isCheckingRole) {
+      return (
+          <div className="flex h-screen items-center justify-center">
+              <Loader2 className="h-12 w-12 animate-spin" />
+          </div>
+      );
+  }
+
+  if (!isStaff) {
+      return null;
+  }
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr] bg-muted/40">
@@ -109,8 +168,8 @@ export default function AdminLayout({
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src="https://picsum.photos/100" alt="@shadcn" />
-                  <AvatarFallback>S</AvatarFallback>
+                  <AvatarImage src={user?.photoURL ?? "https://picsum.photos/100"} alt={user?.displayName ?? ""} />
+                  <AvatarFallback>{user?.displayName?.charAt(0) ?? "S"}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
@@ -123,8 +182,9 @@ export default function AdminLayout({
               </DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/">Logout</Link>
+              <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

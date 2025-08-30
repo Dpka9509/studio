@@ -7,8 +7,9 @@ import * as z from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { doc, getDoc } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +29,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { useEffect } from "react";
+import { Loader2 } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
@@ -37,6 +41,21 @@ const loginSchema = z.object({
 export default function StaffLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [user, loading] = useAuthState(auth);
+
+  useEffect(() => {
+    if (user) {
+      const checkRole = async () => {
+        const userDocRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists() && userDoc.data().role === "staff") {
+          router.push("/admin");
+        }
+      };
+      checkRole();
+    }
+  }, [user, router]);
+
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -48,14 +67,26 @@ export default function StaffLoginPage() {
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
      try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
-      // Here you might also want to check if the user has a 'staff' role in Firestore.
-      // For this example, we'll assume any login here is for a staff member.
-      toast({
-        title: "Staff Login Successful",
-        description: "Welcome to the Staff Panel.",
-      });
-      router.push("/admin");
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+      
+      const userDocRef = doc(db, "users", user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (userDoc.exists() && userDoc.data().role === 'staff') {
+         toast({
+          title: "Staff Login Successful",
+          description: "Welcome to the Staff Panel.",
+        });
+        // The useEffect will handle the redirect
+      } else {
+        await auth.signOut();
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: "This account does not have staff permissions.",
+        });
+      }
     } catch (error: any) {
       console.error("Staff Login failed:", error);
       toast({
@@ -64,6 +95,14 @@ export default function StaffLoginPage() {
         description: error.message || "Please check your credentials.",
       });
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
   }
 
   return (

@@ -29,6 +29,9 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useLocation } from "@/hooks/use-location";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { useEffect } from "react";
+import { Loader2 } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
@@ -37,8 +40,15 @@ const loginSchema = z.object({
 
 export default function LoginPage() {
   const router = useRouter();
+  const [user, loading] = useAuthState(auth);
   const { requestPermission } = useLocation();
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (user) {
+      router.push("/home");
+    }
+  }, [user, router]);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -56,7 +66,7 @@ export default function LoginPage() {
         description: "Welcome back!",
       });
       requestPermission();
-      router.push("/home");
+      // The useEffect will handle the redirect
     } catch (error: any) {
       console.error("Login failed:", error);
       toast({
@@ -65,6 +75,14 @@ export default function LoginPage() {
         description: error.message || "An unexpected error occurred.",
       });
     }
+  }
+
+  if (loading || user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
   }
 
   return (
