@@ -1,48 +1,19 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Loader2, Info, BellRing, BellOff } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useLocation } from "@/hooks/use-location";
 
 export default function EmergencyPage() {
-  const [location, setLocation] = useState<string | null>(null);
-  const [isLocating, setIsLocating] = useState(true);
   const [isAlertActive, setIsAlertActive] = useState(false);
   const { toast } = useToast();
-
-  useEffect(() => {
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          setLocation(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
-          setIsLocating(false);
-        },
-        (error) => {
-          console.warn("Could not get location:", error.message);
-          toast({
-            variant: "destructive",
-            title: "Location Error",
-            description: "Could not fetch your location. Please ensure location services are enabled.",
-          });
-          setIsLocating(false);
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
-    } else {
-        toast({
-            variant: "destructive",
-            title: "Location Error",
-            description: "Geolocation is not supported by your browser.",
-        });
-        setIsLocating(false);
-    }
-  }, [toast]);
+  const { location, isLocating } = useLocation();
 
   const handlePanicClick = () => {
     setIsAlertActive(prevState => !prevState);
@@ -107,7 +78,7 @@ export default function EmergencyPage() {
                           <span>Fetching location...</span>
                       </div>
                   ) : location ? (
-                       <span className="font-mono text-foreground">{location}</span>
+                       <span className="font-mono text-foreground">{location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
                   ) : (
                       <span className="text-red-500">Location not available</span>
                   )}

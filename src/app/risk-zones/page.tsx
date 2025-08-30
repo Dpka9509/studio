@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleMap, useJsApiLoader, Marker, Polygon } from '@react-google-maps/api';
+import { useLocation } from "@/hooks/use-location";
 
 type RiskLevel = "high" | "moderate" | "low";
 
@@ -63,8 +64,7 @@ const zoneOptions = {
 }
 
 export default function RiskZonesPage() {
-  const [location, setLocation] = useState<{lat: number, lng: number} | null>(null);
-  const [isLocating, setIsLocating] = useState(true);
+  const { location, isLocating } = useLocation();
   const [notifications, setNotifications] = useState({
     high: true,
     moderate: true,
@@ -76,35 +76,6 @@ export default function RiskZonesPage() {
     id: 'google-map-script',
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
   })
-
-  useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          setLocation({lat: latitude, lng: longitude});
-          setIsLocating(false);
-        },
-        (error) => {
-          console.warn("Could not get location:", error.message);
-          toast({
-            variant: "destructive",
-            title: "Location Error",
-            description: "Could not fetch your location. Please ensure location services are enabled.",
-          });
-          setIsLocating(false);
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
-    } else {
-        toast({
-            variant: "destructive",
-            title: "Location Error",
-            description: "Geolocation is not supported by your browser.",
-        });
-        setIsLocating(false);
-    }
-  }, [toast]);
 
   const handleToggle = (level: RiskLevel) => {
     setNotifications(prev => ({ ...prev, [level]: !prev[level] }));
@@ -183,7 +154,7 @@ export default function RiskZonesPage() {
           <CardHeader>
             <CardTitle>Test Notifications</CardTitle>
             <CardDescription>Simulate entering a risk zone to test your notification settings.</CardDescription>
-          </CardHeader>
+          </Header>
           <CardContent className="flex flex-wrap gap-4">
             <Button variant="destructive" onClick={() => simulateZoneEntry('high')}>Test High Risk</Button>
             <Button className="bg-yellow-500 hover:bg-yellow-600 text-black" onClick={() => simulateZoneEntry('moderate')}>Test Moderate Risk</Button>
