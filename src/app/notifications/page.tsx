@@ -2,10 +2,17 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Bell, Shield, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Bell, Shield, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const notifications = [
+    {
+    id: 5,
+    type: "safety-check",
+    title: "Safety Check 🚨",
+    description: "We noticed you’ve been still for a while. Are you okay?",
+    timestamp: "Just now",
+  },
   {
     id: 1,
     type: "high-risk",
@@ -56,6 +63,12 @@ const getNotificationStyle = (type: string) => {
                 className: "bg-green-500/10 border-green-500/50 text-green-foreground",
                 iconClassName: "text-green-500"
             };
+        case "safety-check":
+            return {
+                icon: ShieldQuestion,
+                className: "bg-yellow-500/10 border-yellow-500/50 text-yellow-foreground",
+                iconClassName: "text-yellow-500"
+            };
         default:
              return {
                 icon: Bell,
@@ -105,4 +118,3 @@ export default function NotificationsPage() {
     </div>
   );
 }
-
