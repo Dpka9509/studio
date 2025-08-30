@@ -31,6 +31,21 @@ export default function HomeLayout({
   return (
     <SidebarProvider>
       <div className="flex flex-col min-h-screen bg-background">
+          <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm">
+              <div className="container flex h-14 items-center gap-4">
+                <SidebarTrigger className="md:hidden" />
+                <div className="font-bold text-2xl">Dashboard</div>
+                 <div className="ml-auto">
+                    <Link href="/emergency">
+                        <Button variant="destructive" className="animate-pulse">
+                            <TriangleAlert className="mr-2 h-4 w-4"/>
+                            Emergency
+                        </Button>
+                    </Link>
+                 </div>
+              </div>
+            </header>
+        <div className="flex flex-1">
         <Sidebar>
           <SidebarHeader>
              <Link href="/home" className="flex items-center gap-2 font-bold text-lg p-2">
@@ -81,21 +96,8 @@ export default function HomeLayout({
           </SidebarFooter>
         </Sidebar>
         <div className="md:ml-[var(--sidebar-width-icon)] flex-1 flex flex-col">
-            <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm">
-              <div className="container flex h-14 items-center gap-4">
-                <SidebarTrigger className="md:hidden" />
-                <div className="font-bold text-2xl">Dashboard</div>
-                 <div className="ml-auto">
-                    <Link href="/emergency">
-                        <Button variant="destructive" className="animate-pulse">
-                            <TriangleAlert className="mr-2 h-4 w-4"/>
-                            Emergency
-                        </Button>
-                    </Link>
-                 </div>
-              </div>
-            </header>
             <main className="flex-1 p-4">{children}</main>
+        </div>
         </div>
         <VoiceAssistant isOpen={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
       </div>
