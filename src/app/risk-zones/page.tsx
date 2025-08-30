@@ -37,7 +37,7 @@ const riskZones = {
         { lat: 34.07, lng: -118.25 },
         { lat: 34.06, lng: -118.25 },
     ]
-}
+};
 
 const zoneOptions = {
     high: {
@@ -61,7 +61,7 @@ const zoneOptions = {
         strokeOpacity: 0.5,
         strokeWeight: 2,
     }
-}
+};
 
 export default function RiskZonesPage() {
   const { location, isLocating } = useLocation();
