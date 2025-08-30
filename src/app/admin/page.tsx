@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
+
 
 // Placeholder data for panic alerts and reports
 const initialPanicAlerts = [
@@ -58,7 +60,55 @@ const initialUserReports = [
   },
 ];
 
+const recentIncidents = [
+    {
+        title: "Server latency issue",
+        status: "Open",
+        priority: "High",
+        reportedDate: "2024-07-30"
+    },
+    {
+        title: "Database errors",
+        status: "In Progress",
+        priority: "High",
+        reportedDate: "2024-07-30"
+    },
+    {
+        title: "Deployment failure",
+        status: "Resolved",
+        priority: "Medium",
+        reportedDate: "2024-07-29"
+    },
+    {
+        title: "API errors",
+        status: "Open",
+        priority: "High",
+        reportedDate: "2024-07-29"
+    },
+    {
+        title: "SSL certificate expired",
+        status: "Closed",
+        priority: "Low",
+        reportedDate: "2024-07-28"
+    }
+]
+
 type ReportStatus = "New" | "In Progress" | "Resolved" | "Closed";
+type Priority = "High" | "Medium" | "Low";
+
+const statusColors: Record<ReportStatus, "destructive" | "secondary" | "default" | "outline"> = {
+    "New": "destructive",
+    "In Progress": "secondary",
+    "Resolved": "default",
+    "Closed": "outline"
+};
+
+const priorityColors: Record<Priority, "destructive" | "secondary" | "outline"> = {
+    "High": "destructive",
+    "Medium": "secondary",
+    "Low": "outline"
+}
+
 
 export default function AdminDashboardPage() {
   const { toast } = useToast();
@@ -76,16 +126,6 @@ export default function AdminDashboardPage() {
       description: `Report ${reportId} has been marked as ${newStatus}.`
     })
   };
-
-  const getStatusBadgeVariant = (status: ReportStatus) => {
-    switch (status) {
-        case "New": return "destructive";
-        case "In Progress": return "secondary";
-        case "Resolved": return "default";
-        case "Closed": return "outline";
-        default: return "outline";
-    }
-  }
 
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-8">
@@ -234,7 +274,7 @@ export default function AdminDashboardPage() {
                           <Badge variant="secondary">{report.type}</Badge>
                       </TableCell>
                       <TableCell>
-                         <Badge variant={getStatusBadgeVariant(report.status as ReportStatus)}>{report.status}</Badge>
+                         <Badge variant={statusColors[report.status as ReportStatus]}>{report.status}</Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
@@ -258,6 +298,54 @@ export default function AdminDashboardPage() {
             </CardContent>
           </Card>
         </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>Recent Incidents</CardTitle>
+                <CardDescription>A list of the most recent incidents.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Title</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Priority</TableHead>
+                            <TableHead>Reported Date</TableHead>
+                            <TableHead className="text-right">Options</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {recentIncidents.map((incident, index) => (
+                            <TableRow key={index}>
+                                <TableCell className="font-medium">{incident.title}</TableCell>
+                                <TableCell>
+                                    <Badge variant={incident.status === 'Resolved' || incident.status === 'Closed' ? 'default' : 'destructive'}>
+                                        {incident.status}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell>
+                                    <Badge 
+                                     variant={priorityColors[incident.priority as Priority]}
+                                     className={cn(incident.priority === "Medium" && "bg-yellow-500 text-white")}
+                                    >
+                                        {incident.priority}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell>{incident.reportedDate}</TableCell>
+                                <TableCell className="text-right">
+                                    <Button variant="ghost" size="icon">
+                                        <MoreHorizontal className="h-4 w-4" />
+                                        <span className="sr-only">Options</span>
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
     </div>
   );
 }
+
+    
