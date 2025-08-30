@@ -46,7 +46,7 @@ export default function StaffLoginPage() {
   function onSubmit(values: z.infer<typeof loginSchema>) {
     console.log("Staff Login submitted with:", values);
     // In a real application, you'd make an API call here.
-    router.push("/home");
+    router.push("/admin");
   }
 
   return (
