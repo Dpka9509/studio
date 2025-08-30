@@ -23,7 +23,9 @@ export default function HomePage() {
   const handleActivateClick = () => {
     const newState = !isActivated;
     setIsActivated(newState);
-    if (!newState) {
+    if (newState) {
+        // toast is now handled by the alert
+    } else {
       toast({
         title: "Safety Mode Deactivated",
         description: "Active monitoring has been turned off.",
@@ -44,8 +46,8 @@ export default function HomePage() {
       )}
 
       <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold tracking-tight">Your Priority, Our Safety</h1>
-          <p className="text-muted-foreground mt-2">Select an option below to get started</p>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-primary-foreground to-secondary-foreground text-transparent bg-clip-text">Your Priority, Our Safety</h1>
+          <p className="text-muted-foreground mt-3 max-w-md mx-auto">Select an option below to get started on your journey to safety.</p>
       </div>
 
       <div className="home-container">
@@ -222,3 +224,5 @@ export default function HomePage() {
 
 
 
+
+}
