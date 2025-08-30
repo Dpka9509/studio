@@ -21,7 +21,7 @@ export default function HomeLayout({
 
   const navItems = [
     { href: "/home", icon: Home, label: "Dashboard" },
-    { href: "/incidents", icon: TriangleAlert, label: "Incidents" },
+    { href: "/emergency", icon: ShieldAlert, label: "Emergency" },
     { href: "/history", icon: Clock, label: "History" },
     { href: "/notifications", icon: Bell, label: "Notifications" },
   ];
