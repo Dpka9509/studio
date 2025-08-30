@@ -1,201 +1,124 @@
+
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import Link from "next/link";
-import { Camera, Eye, EyeOff, User, Phone, LockKeyhole } from "lucide-react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
-import { uploadImage } from "@/app/actions/cloudinary";
-
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "@/hooks/use-location";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { verifyStaff } from "@/ai/flows/verifyStaff";
 
-const signupSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email({ message: "Please enter a valid email address." }),
-  phone: z.string().min(1, "Phone number is required"),
-  password: z.string().min(8, "Password must be at least 8 characters."),
-  confirmPassword: z.string(),
-  profilePhoto: z.instanceof(File, { message: "Profile photo is required." }),
-  staffCode: z.string().optional(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"],
+const loginSchema = z.object({
+  email: z.string().email("Please enter a valid email address."),
+  password: z.string().min(1, "Password is required."),
 });
 
-export default function SignupPage() {
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+export default function StaffLoginPage() {
   const router = useRouter();
-  const { requestPermission } = useLocation();
   const { toast } = useToast();
-
-  const form = useForm<z.infer<typeof signupSchema>>({
-    resolver: zodResolver(signupSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      password: "",
-      confirmPassword: "",
-      staffCode: "",
-    },
+  const [user, loading] = useAuthState(auth);
+  
+  const form = useForm<z.infer<typeof loginSchema>>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
   });
 
-  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewImage(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-      form.setValue("profilePhoto", file, { shouldValidate: true });
+  useEffect(() => {
+    if (user) {
+        // If a user is already logged in, verify if they are staff
+        verifyStaff({ uid: user.uid }).then(({ isStaff }) => {
+            if (isStaff) {
+                router.push('/admin');
+            }
+            // If not staff, they shouldn't be on this page, but we don't force a sign-out here
+            // to avoid sign-out loops. The admin layout will handle unauthorized access.
+        });
     }
-  }
+  }, [user, router]);
 
-  async function onSubmit(values: z.infer<typeof signupSchema>) {
+
+  const handleLogin = async (values: z.infer<typeof loginSchema>) => {
     try {
-      // 1. Create user in Firebase Auth
-      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-      const user = userCredential.user;
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        values.email,
+        values.password
+      );
 
-      // 2. Upload profile photo to Cloudinary
-      const formData = new FormData();
-      formData.append("file", values.profilePhoto);
-      formData.append("folder", `profilePhotos/users/${user.uid}`);
-      const photoURL = await uploadImage(formData);
-      
-      // 2.5 Update Firebase Auth profile
-      await updateProfile(user, {
-          displayName: values.name,
-          photoURL: photoURL
-      });
+      const { isStaff } = await verifyStaff({uid: userCredential.user.uid});
 
-      // 3. Determine user role
-      const role = values.staffCode === "STAFF-SECRET" ? "staff" : "user";
-
-      // 4. Save user info to Firestore
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid,
-        name: values.name,
-        email: values.email,
-        phone: values.phone,
-        photoURL: photoURL,
-        role: role,
-        createdAt: serverTimestamp(),
-      });
-
-      toast({
-        title: "Account Created",
-        description: "Your account has been successfully created.",
-      });
-      
-      requestPermission();
-      
-      // 5. Redirect based on role
-      if (role === "staff") {
-          router.push("/admin");
+      if (isStaff) {
+        toast({
+          title: "Staff Login Successful",
+          description: "Redirecting to the admin panel...",
+        });
+        router.push("/admin");
       } else {
-          router.push("/home");
+        await auth.signOut();
+        toast({
+          variant: "destructive",
+          title: "Access Denied",
+          description: "This account does not have staff privileges.",
+        });
       }
-
     } catch (error: any) {
-      console.error("Signup failed:", error);
+      console.error("Login failed:", error);
       toast({
         variant: "destructive",
-        title: "Signup Failed",
-        description: error.message || "An unexpected error occurred.",
+        title: "Login Failed",
+        description: "Invalid credentials or user not found.",
       });
     }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
   }
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-muted/40 px-4 py-12">
+    <main className="flex min-h-screen w-full items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
         <Card className="shadow-lg">
           <CardHeader className="space-y-1 text-center p-6">
             <CardTitle className="text-2xl font-bold tracking-tight">
-              Create an Account
+              Staff Portal Login
             </CardTitle>
             <CardDescription>
-              Join our tourist safety network.
+              Enter your staff credentials to access the admin panel.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-4">
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                 <FormField
-                  control={form.control}
-                  name="profilePhoto"
-                  render={({ field }) => (
-                    <FormItem>
-                       <FormLabel>Profile Photo</FormLabel>
-                        <div className="flex items-center gap-4">
-                          <Avatar className="h-16 w-16">
-                            {previewImage ? (
-                               <Image src={previewImage} alt="Preview" layout="fill" className="rounded-full object-cover" />
-                            ) : (
-                              <AvatarFallback>
-                                <User className="h-8 w-8" />
-                              </AvatarFallback>
-                            )}
-                          </Avatar>
-                          <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
-                            <label htmlFor="photo-upload" className="cursor-pointer">
-                                <Camera className="mr-2 h-4 w-4" />
-                                Upload
-                            </label>
-                          </Button>
-                          <FormControl>
-                            <Input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} disabled={form.formState.isSubmitting} />
-                          </FormControl>
-                        </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Your Name" {...field} disabled={form.formState.isSubmitting} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <form
+                onSubmit={form.handleSubmit(handleLogin)}
+                className="space-y-4"
+              >
                 <FormField
                   control={form.control}
                   name="email"
@@ -205,26 +128,10 @@ export default function SignupPage() {
                       <FormControl>
                         <Input
                           type="email"
-                          placeholder="your.email@example.com"
+                          placeholder="staff.member@example.com"
                           {...field}
                           disabled={form.formState.isSubmitting}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Phone Number</FormLabel>
-                      <FormControl>
-                         <div className="relative">
-                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                           <Input type="tel" placeholder="Your contact number" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
-                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -236,93 +143,28 @@ export default function SignupPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Password</FormLabel>
-                       <FormControl>
-                        <div className="relative">
-                          <Input
-                            type={showPassword ? "text" : "password"}
-                            placeholder="••••••••"
-                            {...field}
-                            disabled={form.formState.isSubmitting}
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                            onClick={() => setShowPassword(!showPassword)}
-                          >
-                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </Button>
-                        </div>
-                      </FormControl>
-                      <FormDescription>
-                        Must be at least 8 characters long.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Confirm Password</FormLabel>
-                       <FormControl>
-                        <div className="relative">
-                          <Input
-                            type={showConfirmPassword ? "text" : "password"}
-                            placeholder="••••••••"
-                            {...field}
-                            disabled={form.formState.isSubmitting}
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          >
-                            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </Button>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="staffCode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Staff Code (Optional)</FormLabel>
                       <FormControl>
-                         <div className="relative">
-                           <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                           <Input type="text" placeholder="Enter code if you are staff" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
-                        </div>
+                        <Input
+                          type="password"
+                          placeholder="••••••••"
+                          {...field}
+                          disabled={form.formState.isSubmitting}
+                        />
                       </FormControl>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full !mt-6" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? "Signing up..." : "Sign Up"}
+                <Button
+                  type="submit"
+                  className="w-full !mt-6"
+                  disabled={form.formState.isSubmitting}
+                >
+                  {form.formState.isSubmitting ? "Logging in..." : "Login"}
                 </Button>
               </form>
             </Form>
           </CardContent>
-          <CardFooter className="flex justify-center p-6 pt-0">
-             <div className="text-sm text-muted-foreground">
-               Already have an account?{" "}
-               <Link
-                  href="/"
-                  className="font-semibold text-primary underline-offset-4 hover:underline"
-                >
-                  Login
-                </Link>
-            </div>
-          </CardFooter>
         </Card>
       </div>
     </main>

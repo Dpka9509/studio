@@ -32,6 +32,7 @@ import { useLocation } from "@/hooks/use-location";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { verifyStaff } from "@/ai/flows/verifyStaff";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
@@ -45,8 +46,11 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   useEffect(() => {
+    // This effect redirects already logged-in users.
+    // We let the onSubmit handler manage redirection for new logins.
     if (user) {
-      router.push("/home");
+      // Don't redirect immediately. Let onSubmit handle it.
+      // A full implementation might check role here and redirect if session is still active.
     }
   }, [user, router]);
 
@@ -60,14 +64,23 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const loggedInUser = userCredential.user;
 
       toast({
         title: "Login Successful",
-        description: "Welcome back!",
+        description: "Welcome back! Verifying your role...",
       });
-      requestPermission();
-      router.push("/home");
+      
+      // Verify user role
+      const { isStaff } = await verifyStaff({ uid: loggedInUser.uid });
+
+      if (isStaff) {
+        router.push("/admin");
+      } else {
+        requestPermission();
+        router.push("/home");
+      }
 
     } catch (error: any) {
       console.error("Login failed:", error);
@@ -79,7 +92,7 @@ export default function LoginPage() {
     }
   }
 
-  if (loading || user) {
+  if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin" />
