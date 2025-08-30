@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -5,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { UserPlus, Camera, Eye, EyeOff, User } from "lucide-react";
+import { UserPlus, Camera, Eye, EyeOff, User, Phone } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
@@ -33,6 +34,7 @@ import { cn } from "@/lib/utils";
 const signupSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email({ message: "Please enter a valid email address." }),
+  phone: z.string().optional(),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
   profilePhoto: z.any().optional(),
@@ -52,6 +54,7 @@ export default function SignupPage() {
     defaultValues: {
       name: "",
       email: "",
+      phone: "",
       password: "",
       confirmPassword: "",
     },
@@ -146,6 +149,22 @@ export default function SignupPage() {
                           placeholder="your.email@example.com"
                           {...field}
                         />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number (Optional)</FormLabel>
+                      <FormControl>
+                         <div className="relative">
+                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                           <Input type="tel" placeholder="Your contact number" {...field} className="pl-10" />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
