@@ -2,21 +2,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import dynamic from 'next/dynamic';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { useLocation } from "@/hooks/use-location";
 
-const Map = dynamic(() => import('./Map'), { 
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center bg-muted">
-      <Loader2 className="h-10 w-10 animate-spin text-primary" />
-    </div>
-  )
-});
-
-// Risk Zones (polygons)
+// Risk Zones (polygons) - Kept for potential future use
 const riskZones = {
   high: [
     [34.05, -118.25],
@@ -53,13 +43,17 @@ export default function RiskZonesPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="aspect-video w-full bg-muted">
+          <div className="aspect-video w-full bg-muted flex items-center justify-center">
             {isLocating && !currentPosition ? (
-              <div className="w-full h-full flex items-center justify-center">
+              <div className="flex flex-col items-center gap-2 text-muted-foreground">
                 <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                <span>Loading map...</span>
               </div>
             ) : (
-              <Map position={currentPosition} riskZones={riskZones} />
+               <div className="text-center text-muted-foreground">
+                  <p>Map component has been removed.</p>
+                  {currentPosition && <p className="text-sm mt-2">Your position: {currentPosition[0]}, {currentPosition[1]}</p>}
+               </div>
             )}
           </div>
         </CardContent>
