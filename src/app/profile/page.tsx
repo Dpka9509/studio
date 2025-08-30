@@ -42,6 +42,12 @@ export default function ProfilePage() {
     }
   }, [user]);
 
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/");
+    }
+  }, [user, loading, router]);
+
   const handleLogout = async () => {
     await signOut(auth);
     toast({ title: "Logged Out Successfully" });
@@ -122,13 +128,8 @@ export default function ProfilePage() {
     }
   };
   
-  if (loading) {
+  if (loading || !user) {
     return <div className="flex h-screen items-center justify-center"><Loader2 className="h-12 w-12 animate-spin"/></div>
-  }
-  
-  if (!user) {
-    router.push("/");
-    return null;
   }
 
   return (
