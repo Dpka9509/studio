@@ -28,6 +28,8 @@ type VoiceAssistantProps = {
 type AssistantState = "idle" | "recording" | "processing" | "speaking";
 
 const languages = [
+    { value: "en", label: "English" },
+    { value: "hi", label: "Hindi" },
     { value: "es", label: "Spanish" },
     { value: "fr", label: "French" },
     { value: "de", label: "German" },
@@ -42,7 +44,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
   const [state, setState] = useState<AssistantState>("idle");
   const [transcript, setTranscript] = useState("");
   const [translation, setTranslation] = useState("");
-  const [selectedLanguage, setSelectedLanguage] = useState("es");
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
 
   const handleRecord = () => {
     if (state === "idle") {
