@@ -79,24 +79,38 @@ export default function StaffSignupPage() {
   }
 
   async function onSubmit(values: z.infer<typeof signupSchema>) {
+    let user;
     try {
-      // 1. Create user in Firebase Auth
+      // Step 1: Create user in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-      const user = userCredential.user;
+      user = userCredential.user;
 
-      // 2. Upload profile photo to Cloudinary
-      const formData = new FormData();
-      formData.append("file", values.profilePhoto);
-      formData.append("folder", `profilePhotos/users/${user.uid}`);
-      const photoURL = await uploadImage(formData);
+      // Step 2: Upload profile photo to Cloudinary
+      let photoURL = "";
+      try {
+        const formData = new FormData();
+        formData.append("file", values.profilePhoto);
+        formData.append("folder", `profilePhotos/users/${user.uid}`);
+        photoURL = await uploadImage(formData);
+      } catch (uploadError) {
+        console.error("Cloudinary upload failed:", uploadError);
+        toast({
+          variant: "destructive",
+          title: "Image Upload Failed",
+          description: "Could not upload your profile picture. Please try another image.",
+        });
+        // Optionally delete the created user if photo upload is critical
+        await user.delete();
+        return; // Stop execution
+      }
       
-      // 2.5 Update Firebase Auth profile
+      // Step 3: Update Firebase Auth profile
       await updateProfile(user, {
           displayName: values.name,
           photoURL: photoURL
       });
 
-      // 3. Save user info to Firestore with 'staff' role
+      // Step 4: Save user info to Firestore with 'staff' role
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         name: values.name,
@@ -112,16 +126,32 @@ export default function StaffSignupPage() {
         description: "The new staff account has been successfully created. You can now log in.",
       });
       
-      // 4. Redirect to staff login page
+      // Step 5: Redirect to staff login page
       router.push("/staff-login");
 
     } catch (error: any) {
       console.error("Staff signup failed:", error);
+      // This will catch errors from createUserWithEmailAndPassword, updateProfile, or setDoc
+      let errorMessage = "An unexpected error occurred during signup.";
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = 'This email address is already in use.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
       toast({
         variant: "destructive",
         title: "Signup Failed",
-        description: error.message || "An unexpected error occurred.",
+        description: errorMessage,
       });
+       // If user was created but a later step failed, you might want to clean up.
+      if (user) {
+        try {
+          await user.delete();
+          console.log("Cleaned up partially created user.");
+        } catch (cleanupError) {
+          console.error("Failed to clean up user:", cleanupError);
+        }
+      }
     }
   }
 
@@ -301,3 +331,4 @@ export default function StaffSignupPage() {
     </main>
   );
 }
+
