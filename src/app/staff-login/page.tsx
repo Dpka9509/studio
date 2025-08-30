@@ -4,7 +4,8 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useRouter } from "next/navigation";
+import { useRouter }from "next/navigation";
+import Link from "next/link";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -13,6 +14,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -165,6 +167,17 @@ export default function StaffLoginPage() {
               </form>
             </Form>
           </CardContent>
+           <CardFooter className="flex-col gap-4 p-6 pt-0">
+             <div className="text-sm text-muted-foreground">
+               Don't have a staff account?{" "}
+               <Link
+                  href="/register"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Create Staff Account
+                </Link>
+            </div>
+          </CardFooter>
         </Card>
       </div>
     </main>
