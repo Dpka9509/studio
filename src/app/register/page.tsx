@@ -33,7 +33,6 @@ import { Input } from "@/components/ui/input";
 const registerSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email({ message: "Please enter a valid email address." }),
-  staffId: z.string().min(1, "Staff ID is required"),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
   profilePhoto: z.any().refine((file) => file, { message: "Profile photo is required." }),
@@ -53,7 +52,6 @@ export default function RegisterPage() {
     defaultValues: {
       name: "",
       email: "",
-      staffId: "",
       password: "",
       confirmPassword: "",
     },
@@ -163,22 +161,6 @@ export default function RegisterPage() {
                           placeholder="staff.member@example.com"
                           {...field}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="staffId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Staff ID</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                           <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                           <Input type="text" placeholder="Your unique staff ID" {...field} className="pl-10" />
-                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
