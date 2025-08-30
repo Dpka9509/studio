@@ -1,9 +1,9 @@
+
 "use client";
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { MapContainer, TileLayer, Marker, Polygon, Tooltip } from "react-leaflet";
-import { useLocation } from "@/hooks/use-location";
 import { Loader2 } from "lucide-react";
 
 // Fix for default icon issue with Leaflet and Webpack
@@ -45,19 +45,14 @@ const zoneOptions = {
 };
 
 
-export default function Map() {
-  const { location, isLocating } = useLocation();
+type MapProps = {
+    location: { lat: number, lng: number } | null;
+}
+
+export default function Map({ location }: MapProps) {
   const defaultPosition: [number, number] = [34.0522, -118.2437]; // Default to LA
   const currentPosition = location ? [location.lat, location.lng] : defaultPosition;
   
-  if (isLocating && !location) {
-      return (
-        <div className="w-full h-full flex items-center justify-center bg-muted">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        </div>
-      )
-  }
-
   return (
     <MapContainer center={currentPosition} zoom={13} style={{ height: "100%", width: "100%" }}>
       <TileLayer

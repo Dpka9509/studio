@@ -50,7 +50,7 @@ export default function RiskZonesPage() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="aspect-video w-full bg-muted">
-             <Map />
+             <Map location={location} />
           </div>
            <div className="flex items-center justify-center space-x-2 bg-muted/50 p-3">
               <MapPin className="h-5 w-5 text-muted-foreground" />
