@@ -9,8 +9,8 @@ import Link from "next/link";
 import { UserPlus, Camera, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { auth, db, storage } from "@/lib/firebase";
 
@@ -76,7 +76,6 @@ export default function RegisterPage() {
   }
 
   async function onSubmit(values: z.infer<typeof registerSchema>) {
-    form.formState.isSubmitting = true;
     try {
       // 1. Create user in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
@@ -86,6 +85,12 @@ export default function RegisterPage() {
       const photoRef = ref(storage, `profilePhotos/staff/${user.uid}/${values.profilePhoto.name}`);
       await uploadBytes(photoRef, values.profilePhoto);
       const photoURL = await getDownloadURL(photoRef);
+      
+      // 2.5 Update Auth Profile
+      await updateProfile(user, {
+          displayName: values.name,
+          photoURL: photoURL
+      });
 
       // 3. Save user info to Firestore with 'staff' role
       await setDoc(doc(db, "users", user.uid), {
@@ -94,7 +99,7 @@ export default function RegisterPage() {
         email: values.email,
         photoURL: photoURL,
         role: "staff", // Assign staff role
-        createdAt: new Date(),
+        createdAt: serverTimestamp(),
       });
 
       toast({
@@ -111,8 +116,6 @@ export default function RegisterPage() {
         title: "Registration Failed",
         description: error.message || "An unexpected error occurred.",
       });
-    } finally {
-        form.formState.isSubmitting = false;
     }
   }
 
