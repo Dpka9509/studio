@@ -39,7 +39,6 @@ export default function AdminLayout({
   const pathname = usePathname();
 
   const navItems = [
-    { href: "/home", icon: Home, label: "Home" },
     { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
     { href: "/admin/analytics", icon: LineChart, label: "Analytics" },
     { href: "/admin/notifications", icon: Bell, label: "Notifications" },
