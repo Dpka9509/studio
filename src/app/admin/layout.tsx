@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   Bell,
   LineChart,
-  MessageSquare,
+  FileText,
   Search,
   Settings,
   LayoutDashboard,
@@ -36,8 +36,8 @@ export default function AdminLayout({
   const navItems = [
     { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
     { href: "/admin/analytics", icon: LineChart, label: "Analytics" },
+    { href: "/admin/reports", icon: FileText, label: "Reports" },
     { href: "/admin/notifications", icon: Bell, label: "Notifications" },
-    { href: "/admin/messages", icon: MessageSquare, label: "Messages" },
   ];
 
   return (
