@@ -82,10 +82,10 @@ export default function UsersPage() {
                     <div className="flex items-center gap-3">
                         <Avatar>
                             <AvatarImage src={user.photoURL} alt={user.name}/>
-                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                            <AvatarFallback>{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
                         </Avatar>
                         <div>
-                            <div className="font-medium">{user.name}</div>
+                            <div className="font-medium">{user.name || 'N/A'}</div>
                             <div className="text-sm text-muted-foreground">{user.email}</div>
                         </div>
                     </div>
@@ -97,7 +97,7 @@ export default function UsersPage() {
                     </Badge>
                 </TableCell>
                  <TableCell>
-                    {user.createdAt ? formatDistanceToNow(user.createdAt.toDate(), { addSuffix: true }) : 'N/A'}
+                    {user.createdAt && user.createdAt.toDate ? formatDistanceToNow(user.createdAt.toDate(), { addSuffix: true }) : 'N/A'}
                  </TableCell>
                 <TableCell className="text-right">
                   <Button variant="ghost" size="icon">
