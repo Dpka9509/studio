@@ -71,7 +71,7 @@ export default function HomePage() {
                         <span className="font-mono text-xs text-muted-foreground">{location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
                      </div>
                 ) : (
-                    <span className="text-red-500">Location not available.</span>
+                    <span className="text-muted-foreground">Location not available.</span>
                 )}
             </div>
         </CardContent>
