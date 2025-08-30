@@ -106,9 +106,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const checkPermission = async () => {
-        if (!("permissions" in navigator)) {
-            // Assume we need to prompt if the Permissions API is not available
-            setPermissionState('prompt');
+        if (typeof window === 'undefined' || !("permissions" in navigator)) {
             return;
         }
 
@@ -132,8 +130,6 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
         timeout: 10000,
         maximumAge: 0,
       });
-    } else if (isEnabled && permissionState === 'prompt') {
-      requestPermission();
     }
     
     return () => {
@@ -141,7 +137,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
         navigator.geolocation.clearWatch(watchId);
       }
     };
-  }, [isEnabled, permissionState, requestPermission]);
+  }, [isEnabled, permissionState]);
 
   const value = {
     location,
