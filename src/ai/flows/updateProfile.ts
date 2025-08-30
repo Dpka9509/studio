@@ -8,9 +8,15 @@
  * - UpdateProfileOutput - The return type for the updateProfile function.
  */
 
-import {ai} from '@/ai/genkit';
+import {genkit} from 'genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 import { db } from '@/lib/firebase-admin';
+
+const ai = genkit({
+  plugins: [googleAI()],
+});
+
 
 const UpdateProfileInputSchema = z.object({
   uid: z.string().describe("The user's ID."),
