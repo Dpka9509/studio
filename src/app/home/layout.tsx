@@ -24,6 +24,7 @@ export default function HomeLayout({
     { href: "/emergency", icon: ShieldAlert, label: "Emergency" },
     { href: "/history", icon: Clock, label: "History" },
     { href: "/notifications", icon: Bell, label: "Notifications" },
+    { href: "/community", icon: Users, label: "Community" },
   ];
 
   return (
