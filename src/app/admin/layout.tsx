@@ -6,7 +6,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { Loader2, User, Users, LayoutDashboard, LogOut } from 'lucide-react';
+import { Loader2, User, Users, LayoutDashboard, LogOut, ShieldAlert } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from 'next/link';
@@ -130,6 +130,7 @@ function AdminSidebarMenu() {
     const navItems = [
       { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
       { href: "/admin/users", icon: Users, label: "User Management" },
+      { href: "/admin/incidents", icon: ShieldAlert, label: "Incident Management" },
     ];
     
     return (
