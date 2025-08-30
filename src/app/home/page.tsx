@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { Play, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAssistant } from "./layout";
 import { FcAssistant } from "react-icons/fc";
@@ -12,6 +12,7 @@ import { IoCallSharp } from "react-icons/io5";
 import { FaPause } from "react-icons/fa";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function HomePage() {
   const router = useRouter();
@@ -22,12 +23,7 @@ export default function HomePage() {
   const handleActivateClick = () => {
     const newState = !isActivated;
     setIsActivated(newState);
-    if (newState) {
-      toast({
-        title: "Safety Mode Activated",
-        description: "Active monitoring has begun. We're with you.",
-      });
-    } else {
+    if (!newState) {
       toast({
         title: "Safety Mode Deactivated",
         description: "Active monitoring has been turned off.",
@@ -37,6 +33,16 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-10rem)] bg-background p-4">
+       {isActivated && (
+        <Alert variant="destructive" className="mb-8 max-w-xl animate-in fade-in-50">
+          <ShieldAlert className="h-4 w-4" />
+          <AlertTitle>Safety Mode Activated</AlertTitle>
+          <AlertDescription>
+            Live location access is now active to ensure your safety.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="text-center mb-16">
           <h1 className="text-4xl font-bold tracking-tight">Your Priority, Our Safety</h1>
           <p className="text-muted-foreground mt-2">Select an option below to get started</p>
@@ -213,5 +219,6 @@ export default function HomePage() {
   );
 
     
+
 
 
