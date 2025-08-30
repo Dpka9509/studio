@@ -18,7 +18,6 @@ export default function HomeLayout({
 
   const navItems = [
     { href: "/home", icon: Home, label: "Home" },
-    { href: "/report", icon: FileText, label: "Report" },
     { href: "/emergency", icon: ShieldAlert, label: "Emergency" },
     { href: "/profile", icon: User, label: "Profile" },
   ];
@@ -54,7 +53,7 @@ export default function HomeLayout({
           >
             <Mic className="h-8 w-8" />
           </Button>
-          <nav className="grid grid-cols-4 items-center h-16 bg-background/95 backdrop-blur-sm border-t">
+          <nav className="grid grid-cols-3 items-center h-16 bg-background/95 backdrop-blur-sm border-t">
             {navItems.map((item) => (
               <Link
                 key={item.href}
