@@ -9,6 +9,7 @@ import { FcAssistant } from "react-icons/fc";
 import { TbMessageReportFilled } from "react-icons/tb";
 import { MdEmergencyShare } from "react-icons/md";
 import { IoCallSharp } from "react-icons/io5";
+import { FaPause } from "react-icons/fa";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -74,8 +75,10 @@ export default function HomePage() {
             onClick={handleActivateClick}
          >
             <div className="flex flex-col items-center justify-center">
-                <Play className="w-10 h-10 mb-1" />
-                <span className="text-lg tracking-wider">{isActivated ? "ACTIVATED" : "ACTIVE"}</span>
+                {isActivated ? <FaPause className="w-8 h-8 mb-1" /> : <Play className="w-10 h-10 mb-1" />}
+                <span className={cn("tracking-wider", isActivated ? "text-base mt-1" : "text-lg")}>
+                    {isActivated ? "ACTIVATED" : "ACTIVE"}
+                </span>
             </div>
          </button>
 
@@ -210,3 +213,4 @@ export default function HomePage() {
   );
 
     
+
