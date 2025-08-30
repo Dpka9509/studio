@@ -1,13 +1,17 @@
 
 "use client";
 
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ShieldAlert, FileText, User, MapPin } from "lucide-react";
+import { ShieldAlert, FileText, User, MapPin, MoreHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
 
 // Placeholder data for panic alerts and reports
-const panicAlerts = [
+const initialPanicAlerts = [
   {
     id: "PANIC-001",
     user: {
@@ -28,7 +32,7 @@ const panicAlerts = [
   },
 ];
 
-const userReports = [
+const initialUserReports = [
   {
     id: "REP-012",
     user: {
@@ -53,8 +57,35 @@ const userReports = [
   },
 ];
 
+type ReportStatus = "New" | "In Progress" | "Resolved" | "Closed";
 
 export default function AdminPage() {
+  const { toast } = useToast();
+  const [panicAlerts, setPanicAlerts] = useState(initialPanicAlerts);
+  const [userReports, setUserReports] = useState(initialUserReports);
+
+  const handleStatusChange = (reportId: string, newStatus: ReportStatus) => {
+    setUserReports(prevReports => 
+      prevReports.map(report => 
+        report.id === reportId ? { ...report, status: newStatus } : report
+      )
+    );
+    toast({
+      title: "Report Status Updated",
+      description: `Report ${reportId} has been marked as ${newStatus}.`
+    })
+  };
+
+  const getStatusBadgeVariant = (status: ReportStatus) => {
+    switch (status) {
+        case "New": return "destructive";
+        case "In Progress": return "secondary";
+        case "Resolved": return "default";
+        case "Closed": return "outline";
+        default: return "outline";
+    }
+  }
+
   return (
     <div className="container max-w-6xl py-8 space-y-8">
       <div className="flex items-center gap-4">
@@ -70,7 +101,7 @@ export default function AdminPage() {
             Live Panic Alerts
           </CardTitle>
           <CardDescription>
-            Real-time alerts from users in distress.
+            Real-time alerts from users in distress. Respond immediately.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -80,6 +111,7 @@ export default function AdminPage() {
                 <TableHead>User</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead>Timestamp</TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -105,6 +137,9 @@ export default function AdminPage() {
                     </div>
                   </TableCell>
                   <TableCell>{alert.timestamp}</TableCell>
+                   <TableCell>
+                      <Button variant="outline" size="sm">Acknowledge</Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -120,7 +155,7 @@ export default function AdminPage() {
             User Reports
           </CardTitle>
           <CardDescription>
-            Incidents and feedback submitted by users.
+            Incidents and feedback submitted by users. Manage and update their status.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -132,6 +167,7 @@ export default function AdminPage() {
                 <TableHead>Description</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -147,7 +183,22 @@ export default function AdminPage() {
                   <TableCell className="max-w-xs truncate">{report.description}</TableCell>
                   <TableCell>{report.date}</TableCell>
                   <TableCell>
-                     <Badge variant={report.status === 'New' ? 'destructive' : 'outline'}>{report.status}</Badge>
+                     <Badge variant={getStatusBadgeVariant(report.status as ReportStatus)}>{report.status}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Actions</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleStatusChange(report.id, "In Progress")}>Mark as In Progress</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleStatusChange(report.id, "Resolved")}>Mark as Resolved</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleStatusChange(report.id, "Closed")}>Mark as Closed</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))}
