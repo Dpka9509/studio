@@ -105,10 +105,10 @@ export default function RegisterPage() {
 
       toast({
         title: "Staff Account Created",
-        description: "Your staff account has been successfully created.",
+        description: "The new staff account has been successfully created.",
       });
       
-      router.push("/admin");
+      router.push("/admin/users");
 
     } catch (error: any) {
       console.error("Staff registration failed:", error);
@@ -282,12 +282,11 @@ export default function RegisterPage() {
           </CardContent>
           <CardFooter className="flex-col items-stretch gap-4 px-8 pb-8">
              <div className="text-center text-sm text-muted-foreground">
-               Already have a staff account?{" "}
                <Link
-                  href="/staff-login"
+                  href="/admin/users"
                   className="font-semibold text-primary-foreground underline hover:text-primary transition-colors"
                 >
-                  Login
+                  Cancel and return to User Management
                 </Link>
             </div>
           </CardFooter>

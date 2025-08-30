@@ -5,12 +5,13 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, MoreHorizontal, Shield, User as UserIcon, Loader2 } from "lucide-react";
+import { Users, MoreHorizontal, Shield, User as UserIcon, Loader2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, query, orderBy } from "firebase/firestore";
 import { formatDistanceToNow } from 'date-fns';
+import Link from "next/link";
 
 
 interface AppUser {
@@ -56,14 +57,22 @@ export default function UsersPage() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-            <Users />
-            User Management
-        </CardTitle>
-        <CardDescription>
-          A list of all registered users in the system.
-        </CardDescription>
+      <CardHeader className="flex flex-row justify-between items-center">
+        <div>
+            <CardTitle className="flex items-center gap-2">
+                <Users />
+                User Management
+            </CardTitle>
+            <CardDescription>
+              A list of all registered users in the system.
+            </CardDescription>
+        </div>
+        <Link href="/register">
+          <Button>
+              <UserPlus className="mr-2 h-4 w-4" />
+              Add New Staff
+          </Button>
+        </Link>
       </CardHeader>
       <CardContent>
         <Table>

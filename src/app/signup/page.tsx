@@ -44,7 +44,6 @@ const signupSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
   profilePhoto: z.instanceof(File, { message: "Profile photo is required." }),
-  staffCode: z.string().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -66,7 +65,6 @@ export default function SignupPage() {
       phone: "",
       password: "",
       confirmPassword: "",
-      staffCode: "",
     },
   });
 
@@ -100,17 +98,14 @@ export default function SignupPage() {
           photoURL: photoURL
       });
 
-      // 3. Determine user role
-      const role = values.staffCode === "STAFF-SECRET" ? "staff" : "user";
-
-      // 4. Save user info to Firestore
+      // 3. Save user info to Firestore as a regular user
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         name: values.name,
         email: values.email,
         phone: values.phone,
         photoURL: photoURL,
-        role: role,
+        role: "user", // All signups from this page are regular users
         createdAt: serverTimestamp(),
       });
 
@@ -121,12 +116,8 @@ export default function SignupPage() {
       
       requestPermission();
       
-      // 5. Redirect based on role
-      if (role === "staff") {
-          router.push("/admin");
-      } else {
-          router.push("/home");
-      }
+      // 4. Redirect to home page
+      router.push("/home");
 
     } catch (error: any) {
       console.error("Signup failed:", error);
@@ -292,28 +283,13 @@ export default function SignupPage() {
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="staffCode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Staff Code (Optional)</FormLabel>
-                      <FormControl>
-                         <div className="relative">
-                           <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                           <Input type="text" placeholder="Enter code if you are staff" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
-                        </div>
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
                 <Button type="submit" className="w-full !mt-6" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting ? "Signing up..." : "Sign Up"}
                 </Button>
               </form>
             </Form>
           </CardContent>
-          <CardFooter className="flex justify-center p-6 pt-0">
+          <CardFooter className="flex-col gap-4 p-6 pt-0">
              <div className="text-sm text-muted-foreground">
                Already have an account?{" "}
                <Link
@@ -322,6 +298,9 @@ export default function SignupPage() {
                 >
                   Login
                 </Link>
+            </div>
+            <div className="text-center text-xs text-muted-foreground/80">
+               Are you staff? Contact an admin to create an account for you.
             </div>
           </CardFooter>
         </Card>
