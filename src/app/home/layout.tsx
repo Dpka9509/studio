@@ -2,13 +2,13 @@
 "use client";
 
 import Link from "next/link";
-import { Home, User, ShieldAlert, Settings, Mic, TriangleAlert } from "lucide-react";
+import { Home, User, ShieldAlert, Settings, Mic, TriangleAlert, Bell, MessageSquare, Users, Clock } from "lucide-react";
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import VoiceAssistant from "@/components/VoiceAssistant";
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarInset } from "@/components/ui/sidebar";
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function HomeLayout({
@@ -21,8 +21,11 @@ export default function HomeLayout({
 
   const navItems = [
     { href: "/home", icon: Home, label: "Dashboard" },
-    { href: "/profile", icon: User, label: "Profile" },
-    { href: "/report", icon: ShieldAlert, label: "Report" },
+    { href: "/incidents", icon: TriangleAlert, label: "Incidents" },
+    { href: "/history", icon: Clock, label: "History" },
+    { href: "/teams", icon: Users, label: "Teams" },
+    { href: "/notifications", icon: Bell, label: "Notifications" },
+    { href: "/messages", icon: MessageSquare, label: "Messages" },
   ];
 
   return (
@@ -31,8 +34,10 @@ export default function HomeLayout({
         <Sidebar>
           <SidebarHeader>
              <Link href="/home" className="flex items-center gap-2 font-bold text-lg p-2">
-              <ShieldAlert className="h-6 w-6 text-destructive" />
-              <span className="group-data-[collapsible=icon]:hidden">Safe Passage</span>
+                <div className="bg-blue-600 p-2 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-white"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                </div>
+              <span className="group-data-[collapsible=icon]:hidden">Rapid Reach</span>
             </Link>
           </SidebarHeader>
           <SidebarContent>
@@ -42,7 +47,6 @@ export default function HomeLayout({
                     <Link href={item.href} className="w-full">
                         <SidebarMenuButton isActive={pathname === item.href} tooltip={item.label}>
                             <item.icon />
-                            <span>{item.label}</span>
                         </SidebarMenuButton>
                     </Link>
                 </SidebarMenuItem>
@@ -50,7 +54,6 @@ export default function HomeLayout({
                 <SidebarMenuItem>
                     <SidebarMenuButton onClick={() => setIsAssistantOpen(true)} tooltip="Voice Assistant">
                         <Mic />
-                        <span>Voice Assistant</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
@@ -61,32 +64,27 @@ export default function HomeLayout({
                     <Link href="/profile" className="w-full">
                         <SidebarMenuButton tooltip="Settings">
                             <Settings />
-                             <span>Settings</span>
                         </SidebarMenuButton>
                     </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <Link href="/profile" className="w-full">
-                    <SidebarMenuButton size="lg">
+                    <SidebarMenuButton>
                       <Avatar className="size-8">
                         <AvatarImage src="https://picsum.photos/100" />
                         <AvatarFallback>U</AvatarFallback>
                       </Avatar>
-                      <div className="flex flex-col text-left">
-                        <span className="font-semibold text-sm">John Doe</span>
-                        <span className="text-xs text-muted-foreground">john.doe@example.com</span>
-                      </div>
                     </SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
               </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
-        <SidebarInset>
-            <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none md:border-none">
+        <div className="md:ml-[var(--sidebar-width-icon)] flex-1 flex flex-col">
+            <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm">
               <div className="container flex h-14 items-center gap-4">
                 <SidebarTrigger className="md:hidden" />
-                <div className="hidden md:block font-bold text-2xl">Dashboard</div>
+                <div className="font-bold text-2xl">Dashboard</div>
                  <div className="ml-auto">
                     <Link href="/emergency">
                         <Button variant="destructive" className="animate-pulse">
@@ -98,7 +96,7 @@ export default function HomeLayout({
               </div>
             </header>
             <main className="flex-1 p-4 md:p-6">{children}</main>
-        </SidebarInset>
+        </div>
         <VoiceAssistant isOpen={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
       </div>
     </SidebarProvider>

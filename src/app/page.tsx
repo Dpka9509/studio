@@ -49,12 +49,12 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-muted/40 px-4">
+    <main className="flex min-h-screen w-full items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
-        <Card className="shadow-lg">
+        <Card className="shadow-lg bg-card text-card-foreground border-border">
           <CardHeader className="space-y-1 text-center p-6">
             <CardTitle className="text-2xl font-bold tracking-tight">
-              User Login
+              Rapid Reach
             </CardTitle>
             <CardDescription>
               Enter your credentials to access your account.
@@ -97,7 +97,7 @@ export default function LoginPage() {
                     </FormItem>
                   )}
                 />
-                 <Button type="submit" className="w-full !mt-6">
+                 <Button type="submit" className="w-full !mt-6" variant="secondary">
                   Login
                 </Button>
               </form>
@@ -107,7 +107,7 @@ export default function LoginPage() {
             <div className="text-sm">
                <Link
                   href="#"
-                  className="text-sm text-muted-foreground underline-offset-4 hover:underline hover:text-primary"
+                  className="text-sm text-muted-foreground underline-offset-4 hover:underline hover:text-primary-foreground"
                 >
                   Forgot Password?
                 </Link>
@@ -116,7 +116,7 @@ export default function LoginPage() {
                 Don't have an account?{" "}
                 <Link
                   href="/signup"
-                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                  className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
                 >
                   Sign Up
                 </Link>

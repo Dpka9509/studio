@@ -56,42 +56,13 @@ export default function HomePage() {
         />
       </div>
 
-       <div className="mt-16 text-center">
-            <Link href="/emergency">
-                <Button
-                variant="destructive"
-                className="w-56 h-56 rounded-full shadow-2xl bg-red-600 hover:bg-red-700 text-white text-4xl font-bold
-                            border-8 border-white/50
-                            animate-pulse"
-                >
-                PANIC
-                </Button>
-            </Link>
-            <p className="mt-6 text-muted-foreground font-semibold">In case of emergency, press the button.</p>
-        </div>
-
-       <style jsx>{`
-        @keyframes pulse {
-          0%, 100% {
-            transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
-          }
-          50% {
-            transform: scale(1.05);
-            box-shadow: 0 0 20px 30px rgba(220, 38, 38, 0);
-          }
-        }
-        .animate-pulse {
-          animation: pulse 2s infinite;
-        }
-      `}</style>
     </div>
   );
 }
 
 function ActionCard({ icon: Icon, title, description, onClick }: { icon: React.ElementType, title: string, description: string, onClick?: () => void }) {
   return (
-    <Card className="text-center card-hover cursor-pointer" onClick={onClick}>
+    <Card className="text-center card-hover cursor-pointer bg-card" onClick={onClick}>
       <CardHeader>
         <div className="mx-auto bg-secondary rounded-full p-4 w-fit mb-4">
             <Icon className="h-10 w-10 text-secondary-foreground" />
