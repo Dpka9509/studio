@@ -15,49 +15,17 @@ interface LocationContextType {
   location: LocationState;
   permissionState: PermissionState;
   isLocating: boolean;
-  isEnabled: boolean;
-  setIsEnabled: (enabled: boolean) => void;
   requestPermission: () => void;
 }
 
 const LocationContext = createContext<LocationContextType | undefined>(undefined);
 
-const useLocalStorage = (key: string, initialValue: any) => {
-    const [storedValue, setStoredValue] = useState(() => {
-        if (typeof window === 'undefined') {
-            return initialValue;
-        }
-        try {
-            const item = window.localStorage.getItem(key);
-            return item ? JSON.parse(item) : initialValue;
-        } catch (error) {
-            console.log(error);
-            return initialValue;
-        }
-    });
-
-    const setValue = (value: any) => {
-        try {
-            const valueToStore = value instanceof Function ? value(storedValue) : value;
-            setStoredValue(valueToStore);
-            if (typeof window !== 'undefined') {
-                window.localStorage.setItem(key, JSON.stringify(valueToStore));
-            }
-        } catch (error) {
-            console.log(error);
-        }
-    };
-    return [storedValue, setValue];
-}
-
-
 export const LocationProvider = ({ children }: { children: ReactNode }) => {
   const [location, setLocation] = useState<LocationState>(null);
   const [permissionState, setPermissionState] = useState<PermissionState>('prompt');
   const [isLocating, setIsLocating] = useState(false);
-  const [isEnabled, setIsEnabled] = useLocalStorage('locationEnabled', true);
   const { toast } = useToast();
-  
+
   const handleSuccess = (position: GeolocationPosition) => {
     const { latitude, longitude } = position.coords;
     setLocation({ lat: latitude, lng: longitude });
@@ -67,24 +35,18 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
 
   const handleError = (error: GeolocationPositionError) => {
     console.warn("Could not get location:", error.message);
-    if (error.code === error.PERMISSION_DENIED) {
-      setPermissionState('denied');
-      toast({
-        variant: "destructive",
-        title: "Location Access Denied",
-        description: "Safety features will be limited. You can grant access in your browser settings.",
-      });
-    } else {
-        toast({
-            variant: "destructive",
-            title: "Location Error",
-            description: "Could not fetch your location.",
-        });
-    }
-    setLocation(null);
+    setPermissionState('denied');
     setIsLocating(false);
+    
+    toast({
+      variant: "destructive",
+      title: "Location Access Denied",
+      description: "Safety features will be limited. You can grant access in your browser settings.",
+    });
+
+    setLocation(null);
   };
-  
+
   const requestPermission = useCallback(() => {
     if (!("geolocation" in navigator)) {
       toast({
@@ -92,6 +54,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
         title: "Unsupported Browser",
         description: "Geolocation is not supported by your browser.",
       });
+      setPermissionState('denied');
       return;
     }
     
@@ -102,29 +65,13 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
       maximumAge: 0,
     });
   }, [toast]);
-
-
-  useEffect(() => {
-    const checkPermission = async () => {
-        if (typeof window === 'undefined' || !("permissions" in navigator)) {
-            return;
-        }
-
-        const result = await navigator.permissions.query({ name: 'geolocation' });
-        setPermissionState(result.state);
-        result.onchange = () => {
-            setPermissionState(result.state);
-        }
-    }
-    checkPermission();
-  }, []);
-
-
+  
   useEffect(() => {
     let watchId: number | null = null;
     
-    if (isEnabled && permissionState === 'granted') {
+    if (permissionState === 'granted') {
       setIsLocating(true);
+       // Start watching position
       watchId = navigator.geolocation.watchPosition(handleSuccess, handleError, {
         enableHighAccuracy: true,
         timeout: 10000,
@@ -133,18 +80,19 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
     }
     
     return () => {
+      // Clear watch when component unmounts or permission changes
       if (watchId) {
         navigator.geolocation.clearWatch(watchId);
       }
     };
-  }, [isEnabled, permissionState]);
+  // We only want to re-run this effect when permissionState changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [permissionState]);
 
   const value = {
     location,
     permissionState,
     isLocating,
-    isEnabled,
-    setIsEnabled,
     requestPermission,
   };
 
