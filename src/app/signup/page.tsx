@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { Camera, Eye, EyeOff, User, Phone } from "lucide-react";
+import { Camera, Eye, EyeOff, User, Phone, LockKeyhole } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
@@ -44,6 +44,7 @@ const signupSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
   profilePhoto: z.instanceof(File, { message: "Profile photo is required." }),
+  staffCode: z.string().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -65,6 +66,7 @@ export default function SignupPage() {
       phone: "",
       password: "",
       confirmPassword: "",
+      staffCode: "",
     },
   });
 
@@ -98,14 +100,17 @@ export default function SignupPage() {
           photoURL: photoURL
       });
 
-      // 3. Save user info to Firestore
+      // 3. Determine user role
+      const role = values.staffCode === "STAFF-SECRET" ? "staff" : "user";
+
+      // 4. Save user info to Firestore
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         name: values.name,
         email: values.email,
         phone: values.phone,
         photoURL: photoURL,
-        role: "user", // Assign a default role
+        role: role,
         createdAt: serverTimestamp(),
       });
 
@@ -115,7 +120,13 @@ export default function SignupPage() {
       });
       
       requestPermission();
-      router.push("/home");
+      
+      // 5. Redirect based on role
+      if (role === "staff") {
+          router.push("/admin");
+      } else {
+          router.push("/home");
+      }
 
     } catch (error: any) {
       console.error("Signup failed:", error);
@@ -278,6 +289,21 @@ export default function SignupPage() {
                         </div>
                       </FormControl>
                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="staffCode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Staff Code (Optional)</FormLabel>
+                      <FormControl>
+                         <div className="relative">
+                           <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                           <Input type="text" placeholder="Enter code if you are staff" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
+                        </div>
+                      </FormControl>
                     </FormItem>
                   )}
                 />

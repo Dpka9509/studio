@@ -7,7 +7,7 @@ import * as z from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ import { useLocation } from "@/hooks/use-location";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { doc, getDoc } from "firebase/firestore";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
@@ -45,10 +46,21 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user) {
-      router.push("/home");
+    const checkUserRoleAndRedirect = async () => {
+      if (user) {
+        const userDocRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists() && userDoc.data().role === "staff") {
+          router.push("/admin");
+        } else {
+          router.push("/home");
+        }
+      }
+    };
+    if (!loading) {
+      checkUserRoleAndRedirect();
     }
-  }, [user, router]);
+  }, [user, loading, router]);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -60,13 +72,23 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      const userDocRef = doc(db, "users", user.uid);
+      const userDoc = await getDoc(userDocRef);
+
       toast({
         title: "Login Successful",
         description: "Welcome back!",
       });
       requestPermission();
-      // The useEffect will handle the redirect
+      
+      if (userDoc.exists() && userDoc.data().role === "staff") {
+        router.push("/admin");
+      } else {
+        router.push("/home");
+      }
     } catch (error: any) {
       console.error("Login failed:", error);
       toast({
@@ -158,15 +180,6 @@ export default function LoginPage() {
                   className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
                 >
                   Sign Up
-                </Link>
-            </div>
-            <div className="text-sm text-muted-foreground">
-                Are you a staff member?{" "}
-                <Link
-                  href="/staff-login"
-                  className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
-                >
-                  Login Here
                 </Link>
             </div>
           </CardFooter>

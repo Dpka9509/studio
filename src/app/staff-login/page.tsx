@@ -1,16 +1,17 @@
-
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
+import { Camera, Eye, EyeOff, User, Phone, LockKeyhole } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
-import { useToast } from "@/hooks/use-toast";
-import { doc, getDoc } from "firebase/firestore";
-import { verifyStaffRole } from "@/ai/flows/verifyStaff";
+import { uploadImage } from "@/app/actions/cloudinary";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,116 +25,177 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useAuthState } from "react-firebase-hooks/auth";
-import { useEffect } from "react";
-import { Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "@/hooks/use-location";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-const loginSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address." }).min(1, "Email is required"),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+const signupSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  phone: z.string().min(1, "Phone number is required"),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+  confirmPassword: z.string(),
+  profilePhoto: z.instanceof(File, { message: "Profile photo is required." }),
+  staffCode: z.string().optional(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
 });
 
-export default function StaffLoginPage() {
+export default function SignupPage() {
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const router = useRouter();
+  const { requestPermission } = useLocation();
   const { toast } = useToast();
-  const [user, loading] = useAuthState(auth);
 
-  useEffect(() => {
-    if (user) {
-      const checkRole = async () => {
-        try {
-            const { isStaff } = await verifyStaffRole({ uid: user.uid });
-            if (isStaff) {
-              router.push("/admin");
-            }
-        } catch (error) {
-            // User might not be staff, no need to show an error here on re-load
-            console.error("Role check failed on load", error);
-        }
-      };
-      checkRole();
-    }
-  }, [user, router]);
-
-
-  const form = useForm<z.infer<typeof loginSchema>>({
-    resolver: zodResolver(loginSchema),
+  const form = useForm<z.infer<typeof signupSchema>>({
+    resolver: zodResolver(signupSchema),
     defaultValues: {
+      name: "",
       email: "",
+      phone: "",
       password: "",
+      confirmPassword: "",
+      staffCode: "",
     },
   });
 
-  async function onSubmit(values: z.infer<typeof loginSchema>) {
-     try {
-      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      const user = userCredential.user;
-      
-      const { isStaff } = await verifyStaffRole({ uid: user.uid });
-
-      if (isStaff) {
-         toast({
-          title: "Staff Login Successful",
-          description: "Welcome to the Staff Panel.",
-        });
-        router.push("/admin");
-      } else {
-        await auth.signOut();
-        toast({
-          variant: "destructive",
-          title: "Login Failed",
-          description: "This account does not have staff permissions.",
-        });
-      }
-    } catch (error: any) {
-      console.error("Staff Login failed:", error);
-      // Check for specific Firestore permission error
-      if (error.code === 'permission-denied' || (error.message && error.message.includes("Missing or insufficient permissions"))) {
-         toast({
-            variant: "destructive",
-            title: "Permission Error",
-            description: "Could not verify staff role. Please check your Firestore security rules in the Firebase Console.",
-            duration: 9000,
-         });
-      } else {
-        toast({
-            variant: "destructive",
-            title: "Login Failed",
-            description: "Invalid credentials or user not found.",
-        });
-      }
+  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+      form.setValue("profilePhoto", file, { shouldValidate: true });
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin" />
-      </div>
-    );
+  async function onSubmit(values: z.infer<typeof signupSchema>) {
+    try {
+      // 1. Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      // 2. Upload profile photo to Cloudinary
+      const formData = new FormData();
+      formData.append("file", values.profilePhoto);
+      formData.append("folder", `profilePhotos/users/${user.uid}`);
+      const photoURL = await uploadImage(formData);
+      
+      // 2.5 Update Firebase Auth profile
+      await updateProfile(user, {
+          displayName: values.name,
+          photoURL: photoURL
+      });
+
+      // 3. Determine user role
+      const role = values.staffCode === "STAFF-SECRET" ? "staff" : "user";
+
+      // 4. Save user info to Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        photoURL: photoURL,
+        role: role,
+        createdAt: serverTimestamp(),
+      });
+
+      toast({
+        title: "Account Created",
+        description: "Your account has been successfully created.",
+      });
+      
+      requestPermission();
+      
+      // 5. Redirect based on role
+      if (role === "staff") {
+          router.push("/admin");
+      } else {
+          router.push("/home");
+      }
+
+    } catch (error: any) {
+      console.error("Signup failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Signup Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    }
   }
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-background px-4">
+    <main className="flex min-h-screen w-full items-center justify-center bg-muted/40 px-4 py-12">
       <div className="w-full max-w-md">
-        <Card className="shadow-lg bg-card text-card-foreground border-border">
+        <Card className="shadow-lg">
           <CardHeader className="space-y-1 text-center p-6">
             <CardTitle className="text-2xl font-bold tracking-tight">
-              Staff Login
+              Create an Account
             </CardTitle>
             <CardDescription>
-              Enter your staff credentials to access the panel.
+              Join our tourist safety network.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 pt-0 space-y-4">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                 <FormField
+                  control={form.control}
+                  name="profilePhoto"
+                  render={({ field }) => (
+                    <FormItem>
+                       <FormLabel>Profile Photo</FormLabel>
+                        <div className="flex items-center gap-4">
+                          <Avatar className="h-16 w-16">
+                            {previewImage ? (
+                               <Image src={previewImage} alt="Preview" layout="fill" className="rounded-full object-cover" />
+                            ) : (
+                              <AvatarFallback>
+                                <User className="h-8 w-8" />
+                              </AvatarFallback>
+                            )}
+                          </Avatar>
+                          <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
+                            <label htmlFor="photo-upload" className="cursor-pointer">
+                                <Camera className="mr-2 h-4 w-4" />
+                                Upload
+                            </label>
+                          </Button>
+                          <FormControl>
+                            <Input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} disabled={form.formState.isSubmitting} />
+                          </FormControl>
+                        </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Your Name" {...field} disabled={form.formState.isSubmitting} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="email"
@@ -154,44 +216,110 @@ export default function StaffLoginPage() {
                 />
                 <FormField
                   control={form.control}
-                  name="password"
+                  name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>Phone Number</FormLabel>
                       <FormControl>
-                        <Input
-                          type="password"
-                          placeholder="••••••••"
-                          {...field}
-                          disabled={form.formState.isSubmitting}
-                        />
+                         <div className="relative">
+                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                           <Input type="tel" placeholder="Your contact number" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                 <Button type="submit" className="w-full !mt-6" variant="secondary" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? "Logging in..." : "Login"}
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                       <FormControl>
+                        <div className="relative">
+                          <Input
+                            type={showPassword ? "text" : "password"}
+                            placeholder="••••••••"
+                            {...field}
+                            disabled={form.formState.isSubmitting}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                            onClick={() => setShowPassword(!showPassword)}
+                          >
+                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </Button>
+                        </div>
+                      </FormControl>
+                      <FormDescription>
+                        Must be at least 8 characters long.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Confirm Password</FormLabel>
+                       <FormControl>
+                        <div className="relative">
+                          <Input
+                            type={showConfirmPassword ? "text" : "password"}
+                            placeholder="••••••••"
+                            {...field}
+                            disabled={form.formState.isSubmitting}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          >
+                            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </Button>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="staffCode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Staff Code (Optional)</FormLabel>
+                      <FormControl>
+                         <div className="relative">
+                           <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                           <Input type="text" placeholder="Enter code if you are staff" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
+                        </div>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full !mt-6" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Signing up..." : "Sign Up"}
                 </Button>
               </form>
             </Form>
           </CardContent>
-          <CardFooter className="flex-col items-center gap-4 p-6 pt-0">
+          <CardFooter className="flex justify-center p-6 pt-0">
              <div className="text-sm text-muted-foreground">
-                Don't have a staff account?{" "}
-                <Link
-                  href="/register"
-                  className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
-                >
-                  Register Here
-                </Link>
-            </div>
-             <div className="text-sm">
+               Already have an account?{" "}
                <Link
                   href="/"
-                  className="text-sm text-muted-foreground underline-offset-4 hover:underline hover:text-primary-foreground"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
-                  Are you a tourist? Login here
+                  Login
                 </Link>
             </div>
           </CardFooter>
