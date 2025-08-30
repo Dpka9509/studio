@@ -6,13 +6,16 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { Loader2, User, LogOut, LayoutDashboard, BarChartBig, Bell, MessageSquare, Settings, Home } from 'lucide-react';
+import { Loader2, User, LogOut, LayoutDashboard, BarChartBig, Bell, MessageSquare, Settings, Home, Search } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const [user, loading] = useAuthState(auth);
@@ -115,9 +118,48 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
-        <main className="flex-1 md:ml-[var(--sidebar-width-icon)] p-4 sm:p-6 bg-background">
+        <div className="flex flex-col flex-1 md:ml-[var(--sidebar-width-icon)]">
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
+            <h1 className="text-xl font-semibold">Dashboard</h1>
+            <div className="relative ml-auto flex-1 md:grow-0">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                    type="search"
+                    placeholder="Search..."
+                    className="w-full rounded-lg bg-muted pl-8 md:w-[200px] lg:w-[320px]"
+                />
+            </div>
+            <div className="relative">
+                <Button variant="ghost" size="icon" className="rounded-full">
+                    <Bell className="h-5 w-5" />
+                    <span className="sr-only">Toggle notifications</span>
+                </Button>
+                <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">2</span>
+            </div>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="rounded-full">
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={user?.photoURL ?? "https://picsum.photos/100"} />
+                            <AvatarFallback>{user?.displayName?.charAt(0) ?? 'A'}</AvatarFallback>
+                        </Avatar>
+                        <span className="sr-only">Toggle user menu</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>Settings</DropdownMenuItem>
+                    <DropdownMenuItem>Support</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </header>
+        <main className="flex-1 p-4 sm:p-6 bg-background">
             {children}
         </main>
+        </div>
       </div>
     </SidebarProvider>
   );
@@ -128,7 +170,7 @@ function AdminSidebarMenu() {
     const navItems = [
       { href: "/home", icon: Home, label: "Home" },
       { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
-      { href: "/admin/analytics", icon: BarChartBig, label: "Analytics" },
+      { href: "/admin/incidents", icon: BarChartBig, label: "Incidents" },
       { href: "/admin/notifications", icon: Bell, label: "Notifications" },
       { href: "/admin/messages", icon: MessageSquare, label: "Messages" },
       { href: "/admin/settings", icon: Settings, label: "Settings" },

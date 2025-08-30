@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Star } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 interface Experience {
   id: string;
@@ -105,7 +106,7 @@ export default function IncidentManagementPage() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    {/* Action buttons (e.g., Change Status) can be added here */}
+                    <Button variant="outline" size="sm">Details</Button>
                   </TableCell>
                 </TableRow>
               ))}
