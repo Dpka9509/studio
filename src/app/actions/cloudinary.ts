@@ -1,14 +1,23 @@
 
+'use server';
+
 import { v2 as cloudinary } from 'cloudinary';
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-  secure: true,
-});
+export const uploadImage = async (formData: FormData): Promise<string> => {
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
+      secure: true,
+    });
 
-export const uploadImage = async (file: File, folder: string): Promise<string> => {
+    const file = formData.get('file') as File;
+    const folder = formData.get('folder') as string;
+
+    if (!file) {
+        throw new Error("No file provided in form data.");
+    }
+    
     const buffer = await file.arrayBuffer();
     const bytes = Buffer.from(buffer);
 

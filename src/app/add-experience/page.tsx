@@ -31,7 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { auth, db } from "@/lib/firebase";
 import { addDoc, collection, serverTimestamp, updateDoc, doc, arrayUnion } from "firebase/firestore";
-import { uploadImage } from "@/lib/cloudinary";
+import { uploadImage } from "@/app/actions/cloudinary";
 
 const experienceSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
@@ -125,8 +125,10 @@ export default function AddExperiencePage() {
     try {
         let mediaUrl: string | null = null;
         if (values.media) {
-            // Upload to Cloudinary instead of Firebase Storage
-            mediaUrl = await uploadImage(values.media, `experiences/${user.uid}`);
+            const formData = new FormData();
+            formData.append('file', values.media);
+            formData.append('folder', `experiences/${user.uid}`);
+            mediaUrl = await uploadImage(formData);
         }
 
         await addDoc(collection(db, "experiences"), {

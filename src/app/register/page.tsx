@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
-import { uploadImage } from "@/lib/cloudinary";
+import { uploadImage } from "@/app/actions/cloudinary";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -82,7 +82,10 @@ export default function RegisterPage() {
       const user = userCredential.user;
 
       // 2. Upload profile photo to Cloudinary
-      const photoURL = await uploadImage(values.profilePhoto, `profilePhotos/staff/${user.uid}`);
+      const formData = new FormData();
+      formData.append("file", values.profilePhoto);
+      formData.append("folder", `profilePhotos/staff/${user.uid}`);
+      const photoURL = await uploadImage(formData);
       
       // 2.5 Update Auth Profile
       await updateProfile(user, {
