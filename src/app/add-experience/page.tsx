@@ -39,7 +39,7 @@ const experienceSchema = z.object({
   media: z.any().optional(),
 });
 
-const reviews = [
+const initialReviews = [
     {
       id: 1,
       author: "Jane Smith",
@@ -70,6 +70,8 @@ export default function AddExperiencePage() {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [mediaPreview, setMediaPreview] = useState<string | null>(null);
+  const [reviews, setReviews] = useState(initialReviews);
+  const [newReview, setNewReview] = useState("");
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof experienceSchema>>({
@@ -114,6 +116,31 @@ export default function AddExperiencePage() {
     form.reset();
     setRating(0);
     setMediaPreview(null);
+  }
+
+  const handleReviewSubmit = () => {
+    if (newReview.trim() === "") {
+        toast({
+            variant: "destructive",
+            title: "Empty Review",
+            description: "Please write a comment before submitting."
+        })
+        return;
+    }
+    const newReviewObject = {
+      id: Date.now(),
+      author: "John Doe", // Placeholder for logged-in user
+      avatarUrl: `https://picsum.photos/100?random=${Date.now()}`,
+      avatarHint: "person face",
+      comment: newReview,
+      timestamp: "Just now",
+    };
+    setReviews([newReviewObject, ...reviews]);
+    setNewReview("");
+    toast({
+        title: "Review Submitted",
+        description: "Thank you for your feedback!",
+    });
   }
 
   return (
@@ -226,8 +253,12 @@ export default function AddExperiencePage() {
         <CardContent>
             <div className="space-y-6">
                 <div className="flex gap-3">
-                    <Input placeholder="Was this helpful? Share your thoughts..."/>
-                    <Button>Submit Review</Button>
+                    <Input 
+                        placeholder="Was this helpful? Share your thoughts..."
+                        value={newReview}
+                        onChange={(e) => setNewReview(e.target.value)}
+                    />
+                    <Button onClick={handleReviewSubmit}>Submit Review</Button>
                 </div>
                 <Separator />
                 <div className="space-y-6">
