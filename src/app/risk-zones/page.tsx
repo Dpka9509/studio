@@ -87,7 +87,7 @@ export default function RiskZonesPage() {
             <Label htmlFor="moderate-risk" className="font-bold text-yellow-700 dark:text-yellow-400">Moderate Risk</Label>
             <Switch id="moderate-risk" checked={notifications.moderate} onCheckedChange={() => handleToggle("moderate")} />
           </div>
-          <div className="flex items-center justify-between p-3 rounded-lg bg-green-100/ ৫০ dark:bg-green-900/20">
+          <div className="flex items-center justify-between p-3 rounded-lg bg-green-100/50 dark:bg-green-900/20">
             <Label htmlFor="low-risk" className="font-bold text-green-700 dark:text-green-400">Low Risk</Label>
             <Switch id="low-risk" checked={notifications.low} onCheckedChange={() => handleToggle("low")} />
           </div>
@@ -95,16 +95,16 @@ export default function RiskZonesPage() {
       </Card>
       
       <Card className="mt-8"> 
-  <CardHeader> 
-    <CardTitle>Test Notifications</CardTitle> 
-    <CardDescription>Simulate entering a risk zone to test your notification settings.</CardDescription> 
-  </CardHeader>
-  <CardContent className="flex flex-wrap gap-4"> 
-    <Button variant="destructive" onClick={() => simulateZoneEntry('high')}>Test High Risk</Button> 
-    <Button className="bg-yellow-500 hover:bg-yellow-600 text-black" onClick={() => simulateZoneEntry('moderate')}>Test Moderate Risk</Button> 
-    <Button className="bg-green-600 hover:bg-green-700" onClick={() => simulateZoneEntry('low')}>Test Low Risk</Button> 
-  </CardContent> 
-</Card>
+        <CardHeader> 
+          <CardTitle>Test Notifications</CardTitle> 
+          <CardDescription>Simulate entering a risk zone to test your notification settings.</CardDescription> 
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-4"> 
+          <Button variant="destructive" onClick={() => simulateZoneEntry('high')}>Test High Risk</Button> 
+          <Button className="bg-yellow-500 hover:bg-yellow-600 text-black" onClick={() => simulateZoneEntry('moderate')}>Test Moderate Risk</Button> 
+          <Button className="bg-green-600 hover:bg-green-700" onClick={() => simulateZoneEntry('low')}>Test Low Risk</Button> 
+        </CardContent> 
+      </Card>
 
     </div>
   );
