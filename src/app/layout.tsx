@@ -3,12 +3,13 @@ import { Inter } from "next/font/google";
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
+import { LocationProvider } from '@/hooks/use-location';
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: 'User Login',
-  description: 'Login to your account.',
+  title: 'Safe Passage',
+  description: 'Your personal safety companion.',
 };
 
 export default function RootLayout({
@@ -18,11 +19,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={cn(
+      <body 
+        className={cn(
           "font-sans antialiased",
           inter.variable
-        )}>
-        {children}
+        )}
+        suppressHydrationWarning={true}
+      >
+        <LocationProvider>
+          {children}
+        </LocationProvider>
         <Toaster />
       </body>
     </html>
