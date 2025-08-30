@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Sheet,
   SheetContent,
@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { translate, TranslateOutput } from "@/ai/flows/translator";
 
 type VoiceAssistantProps = {
   isOpen: boolean;
@@ -43,30 +44,85 @@ const languages = [
 export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantProps) {
   const [state, setState] = useState<AssistantState>("idle");
   const [transcript, setTranscript] = useState("");
-  const [translation, setTranslation] = useState("");
+  const [response, setResponse] = useState<TranslateOutput | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState("en");
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const recognitionRef = useRef<any | null>(null); // For SpeechRecognition
+
+  useEffect(() => {
+    // Initialize SpeechRecognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = 'en-US'; // This can be changed dynamically
+
+      recognitionRef.current.onresult = (event: any) => {
+        const spokenText = event.results[0][0].transcript;
+        setTranscript(spokenText);
+        handleTranslation(spokenText);
+      };
+
+      recognitionRef.current.onerror = (event: any) => {
+        console.error("Speech recognition error", event.error);
+        setState("idle");
+      };
+      
+      recognitionRef.current.onend = () => {
+         if (state === 'recording') {
+            setState("processing");
+         }
+      };
+
+    }
+  }, [state]);
 
   const handleRecord = () => {
     if (state === "idle") {
-      setState("recording");
-      setTranscript("");
-      setTranslation("");
-      // Fake recording for now
-      setTimeout(() => {
-        setState("processing");
-        setTranscript("Hello, how can I find the nearest police station?");
-         // Fake processing for now
-        setTimeout(() => {
-           setState("speaking");
-           setTranslation("Hola, ¿cómo puedo encontrar la comisaría de policía más cercana?");
-           // Fake speaking for now
-           setTimeout(() => setState("idle"), 3000);
-        }, 2000);
-      }, 3000);
+      if (recognitionRef.current) {
+        setState("recording");
+        setTranscript("");
+        setResponse(null);
+        recognitionRef.current.start();
+      } else {
+        alert("Speech recognition not supported in this browser.");
+      }
     } else if (state === "recording") {
-      setState("idle");
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      setState("processing");
     }
   };
+
+  const handleTranslation = async (text: string) => {
+    setState("processing");
+    try {
+        const langLabel = languages.find(l => l.value === selectedLanguage)?.label || "English";
+        const result = await translate({ query: text, targetLanguage: langLabel });
+        setResponse(result);
+        setState("speaking");
+        
+        if (result.audio) {
+            const audio = new Audio(result.audio);
+            audioRef.current = audio;
+            audio.play();
+            audio.onended = () => {
+                setState("idle");
+            };
+        } else {
+            setState("idle");
+        }
+
+    } catch (error) {
+        console.error("Translation failed", error);
+        setState("idle");
+    }
+  }
+
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -85,10 +141,10 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
                     <p>{transcript}</p>
                 </div>
             )}
-            {translation && (
+            {response?.translation && (
                  <div className="bg-primary/20 p-3 rounded-lg">
                     <p className="font-semibold text-sm">Translated response:</p>
-                    <p className="text-lg">{translation}</p>
+                    <p className="text-lg">{response.translation}</p>
                 </div>
             )}
         </div>
@@ -132,7 +188,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
           <p className="text-sm text-muted-foreground h-5">
               {state === 'idle' && "Tap to speak"}
               {state === 'recording' && "Recording... Tap to stop."}
-              {state === 'processing' && "Processing your request..."}
+              {state === 'processing' && "Translating..."}
               {state === 'speaking' && "Here is the response..."}
           </p>
         </SheetFooter>
