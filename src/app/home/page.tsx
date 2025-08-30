@@ -1,9 +1,7 @@
 
 "use client";
 
-import { FileText, LifeBuoy, Shield, AlertTriangle, MapPin, Loader2, Link2, PlusCircle, Phone } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { FileText, LifeBuoy, ShieldQuestion, AlertTriangle, PlusCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
 
@@ -21,7 +19,7 @@ export default function HomePage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <ActionCard
           icon={AlertTriangle}
           title="Risk Zones"
@@ -45,6 +43,12 @@ export default function HomePage() {
           title="Add Your Experience"
           description="Share a safety tip or experience with the community."
           onClick={() => router.push('/add-experience')}
+        />
+         <ActionCard
+          icon={ShieldQuestion}
+          title="Simulate Safety Check"
+          description="See what a safety check notification looks like."
+          onClick={() => router.push('/safety-check')}
         />
       </div>
 
