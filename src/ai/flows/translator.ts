@@ -7,14 +7,10 @@
  * - TranslateOutput - The return type for the translate function.
  */
 
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 import wav from 'wav';
+import { ai, googleAI } from '@/ai/genkit';
 
-const ai = genkit({
-  plugins: [googleAI()],
-});
 
 const TranslateInputSchema = z.object({
   query: z.string().describe('The text to translate.'),

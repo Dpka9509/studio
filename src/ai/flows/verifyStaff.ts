@@ -7,14 +7,9 @@
  * - VerifyStaffInput - The input type for the verifyStaffRole function.
  * - VerifyStaffOutput - The return type for the verifyStaffRole function.
  */
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 import { db } from '@/lib/firebase-admin';
-
-const ai = genkit({
-  plugins: [googleAI()],
-});
+import { ai } from '@/ai/genkit';
 
 
 const VerifyStaffInputSchema = z.object({

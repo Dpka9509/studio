@@ -7,14 +7,9 @@
  * - ChitChatOutput - The return type for the chitchat function.
  */
 
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 import wav from 'wav';
-
-const ai = genkit({
-  plugins: [googleAI()],
-});
+import { ai, googleAI } from '@/ai/genkit';
 
 
 const ChitChatInputSchema = z.object({
