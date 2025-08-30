@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Loader2, Info, BellRing, BellOff } from "lucide-react";
@@ -9,11 +9,16 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useLocation } from "@/hooks/use-location";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth, db } from "@/lib/firebase";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
 export default function EmergencyPage() {
   const [isAlertActive, setIsAlertActive] = useState(false);
   const { toast } = useToast();
   const { location, isLocating } = useLocation();
+  const [user] = useAuthState(auth);
+  const locationUpdateInterval = useRef<NodeJS.Timeout | null>(null);
   
   const confirmationMessages = [
     "Your location has been shared with authorities. Help is on the way.",
@@ -21,11 +26,55 @@ export default function EmergencyPage() {
     "Your alert has been received. Responders are being mobilized.",
     "Stay safe. Authorities have your location and are en route.",
   ];
+  
+  useEffect(() => {
+    // Cleanup interval on component unmount
+    return () => {
+      if (locationUpdateInterval.current) {
+        clearInterval(locationUpdateInterval.current);
+      }
+    };
+  }, []);
+
+  const updatePanicState = async (active: boolean) => {
+    if (!user || !location) return;
+
+    try {
+        const alertRef = doc(db, "panic_alerts", user.uid);
+        await setDoc(alertRef, {
+            active,
+            userId: user.uid,
+            userName: user.displayName,
+            userAvatar: user.photoURL,
+            location: {
+                lat: location.lat,
+                lng: location.lng,
+            },
+            updatedAt: serverTimestamp(),
+        }, { merge: true });
+    } catch(error) {
+        console.error("Failed to update panic state", error);
+        toast({
+            variant: "destructive",
+            title: "Network Error",
+            description: "Could not update your alert status."
+        })
+    }
+  }
 
   const handlePanicClick = () => {
     const newAlertState = !isAlertActive;
     
     if (newAlertState) {
+        if (!location) {
+            toast({
+                variant: "destructive",
+                title: "Location Needed",
+                description: "Cannot activate panic alert without your location.",
+            });
+            return;
+        }
+
       const randomMessage = confirmationMessages[Math.floor(Math.random() * confirmationMessages.length)];
       toast({
         title: "Emergency Alert Activated",
@@ -33,12 +82,23 @@ export default function EmergencyPage() {
         duration: 5000,
         variant: "destructive",
       });
+      // Immediately send first update
+      updatePanicState(true);
+      // Then update every 10 seconds
+      locationUpdateInterval.current = setInterval(() => {
+          updatePanicState(true);
+      }, 10000);
+
     } else {
         toast({
             title: "Alert Cancelled",
             description: "Your emergency alert has been cancelled.",
             duration: 3000
         });
+        if (locationUpdateInterval.current) {
+            clearInterval(locationUpdateInterval.current);
+        }
+        updatePanicState(false);
     }
     setIsAlertActive(newAlertState);
   }
@@ -53,7 +113,7 @@ export default function EmergencyPage() {
         {isAlertActive ? <BellRing className="h-4 w-4" /> : <Info className="h-4 w-4" />}
         <AlertTitle>{isAlertActive ? "Emergency Alert is Active" : "For Demonstration Purposes Only"}</AlertTitle>
         <AlertDescription>
-         {isAlertActive ? "Help is on the way. Your location has been sent to the authorities. Press the button below to cancel." : "This is a demo. Pressing the button will not contact emergency services."}
+         {isAlertActive ? "Help is on the way. Your location is being sent to authorities. Press below to cancel." : "This is a demo. Pressing the button will simulate contacting emergency services."}
         </AlertDescription>
       </Alert>
 

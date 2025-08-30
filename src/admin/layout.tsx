@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Loader2,
   LogOut,
+  Users,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,7 @@ export default function AdminLayout({
 
   const navItems = [
     { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/admin/users", icon: Users, label: "Users" },
     { href: "/admin/analytics", icon: LineChart, label: "Analytics" },
     { href: "/admin/reports", icon: FileText, label: "Reports" },
     { href: "/admin/notifications", icon: Bell, label: "Notifications" },

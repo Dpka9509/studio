@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 // Placeholder data for panic alerts and reports
 const initialPanicAlerts = [
@@ -113,8 +115,21 @@ const priorityColors: Record<Priority, "destructive" | "secondary" | "outline"> 
 
 export default function AdminDashboardPage() {
   const { toast } = useToast();
-  const [panicAlerts, setPanicAlerts] = useState(initialPanicAlerts);
+  const [panicAlerts, setPanicAlerts] = useState<any[]>([]);
   const [userReports, setUserReports] = useState(initialUserReports);
+  
+  useEffect(() => {
+    const q = query(collection(db, "panic_alerts"), where("active", "==", true));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const alerts: any[] = [];
+        querySnapshot.forEach((doc) => {
+            alerts.push({ id: doc.id, ...doc.data() });
+        });
+        setPanicAlerts(alerts);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const handleStatusChange = (reportId: string, newStatus: ReportStatus) => {
     setUserReports(prevReports => 
@@ -139,7 +154,7 @@ export default function AdminDashboardPage() {
               <ShieldAlert className="h-4 w-4 text-muted-foreground text-destructive" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-destructive">+{initialPanicAlerts.length}</div>
+              <div className="text-2xl font-bold text-destructive">+{panicAlerts.length}</div>
               <p className="text-xs text-muted-foreground">
                 Live alerts needing immediate attention
               </p>
@@ -198,12 +213,35 @@ export default function AdminDashboardPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex h-64 items-center justify-center text-muted-foreground">
-                <div className="flex items-center gap-2">
-                    <Clock className="h-5 w-5" />
-                    <span>Waiting for new incidents...</span>
+              {panicAlerts.length === 0 ? (
+                 <div className="flex h-64 items-center justify-center text-muted-foreground">
+                    <div className="flex items-center gap-2">
+                        <Clock className="h-5 w-5" />
+                        <span>Waiting for new incidents...</span>
+                    </div>
                 </div>
-              </div>
+              ) : (
+                <div className="space-y-4">
+                  {panicAlerts.map(alert => (
+                    <div key={alert.id} className="flex items-center gap-4 p-3 bg-destructive/10 rounded-lg">
+                        <Avatar className="h-10 w-10">
+                            <AvatarImage src={alert.userAvatar} />
+                            <AvatarFallback>{alert.userName.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                            <p className="font-semibold">{alert.userName}</p>
+                            <p className="text-sm text-muted-foreground">Panic alert activated</p>
+                        </div>
+                        <div className="text-right">
+                           <p className="font-mono text-sm">{alert.location.lat.toFixed(4)}, {alert.location.lng.toFixed(4)}</p>
+                           <a href={`https://www.google.com/maps?q=${alert.location.lat},${alert.location.lng}`} target="_blank" rel="noopener noreferrer">
+                            <Button variant="link" className="h-auto p-0 text-xs">View on Map</Button>
+                           </a>
+                        </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
            <Card>
@@ -315,5 +353,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    
