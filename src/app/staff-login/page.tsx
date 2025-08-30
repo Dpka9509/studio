@@ -10,6 +10,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { doc, getDoc } from "firebase/firestore";
+import { verifyStaffRole } from "@/ai/flows/verifyStaff";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -46,10 +47,14 @@ export default function StaffLoginPage() {
   useEffect(() => {
     if (user) {
       const checkRole = async () => {
-        const userDocRef = doc(db, "users", user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists() && userDoc.data().role === "staff") {
-          router.push("/admin");
+        try {
+            const { isStaff } = await verifyStaffRole({ uid: user.uid });
+            if (isStaff) {
+              router.push("/admin");
+            }
+        } catch (error) {
+            // User might not be staff, no need to show an error here on re-load
+            console.error("Role check failed on load", error);
         }
       };
       checkRole();
@@ -70,10 +75,9 @@ export default function StaffLoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
       
-      const userDocRef = doc(db, "users", user.uid);
-      const userDoc = await getDoc(userDocRef);
+      const { isStaff } = await verifyStaffRole({ uid: user.uid });
 
-      if (userDoc.exists() && userDoc.data().role === 'staff') {
+      if (isStaff) {
          toast({
           title: "Staff Login Successful",
           description: "Welcome to the Staff Panel.",
@@ -90,7 +94,7 @@ export default function StaffLoginPage() {
     } catch (error: any) {
       console.error("Staff Login failed:", error);
       // Check for specific Firestore permission error
-      if (error.code === 'permission-denied' || error.message.includes("Missing or insufficient permissions")) {
+      if (error.code === 'permission-denied' || (error.message && error.message.includes("Missing or insufficient permissions"))) {
          toast({
             variant: "destructive",
             title: "Permission Error",
@@ -101,7 +105,7 @@ export default function StaffLoginPage() {
         toast({
             variant: "destructive",
             title: "Login Failed",
-            description: error.message || "Please check your credentials.",
+            description: "Invalid credentials or user not found.",
         });
       }
     }
