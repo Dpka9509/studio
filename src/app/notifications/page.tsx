@@ -1,112 +1,126 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
+import { collection, query, orderBy, onSnapshot, limit } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Bell, Shield, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
+import { Bell, Loader2, MessageSquare, Star, ThumbsUp, User } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
 
-const notifications = [
-    {
-    id: 5,
-    type: "safety-check",
-    title: "Safety Check 🚨",
-    description: "We noticed you’ve been still for a while. Are you okay?",
-    timestamp: "Just now",
-  },
-  {
-    id: 1,
-    type: "high-risk",
-    title: "Entered a High-Risk Zone",
-    description: "You have entered an area with a high number of reported incidents. Please be vigilant.",
-    timestamp: "2 mins ago",
-  },
-  {
-    id: 2,
-    type: "moderate-risk",
-    title: "Entered a Moderate-Risk Zone",
-    description: "Use caution in this area. Some incidents have been reported recently.",
-    timestamp: "15 mins ago",
-  },
-    {
-    id: 3,
-    type: "safe-zone",
-    title: "You are in a Safe Zone",
-    description: "This area has a low number of reported incidents. Enjoy your time!",
-    timestamp: "1 hour ago",
-  },
-  {
-    id: 4,
-    type: "moderate-risk",
-    title: "Entered a Moderate-Risk Zone",
-    description: "Use caution in this area. Some incidents have been reported recently.",
-    timestamp: "3 hours ago",
-  },
-];
-
-const getNotificationStyle = (type: string) => {
-    switch(type) {
-        case "high-risk":
-            return {
-                icon: ShieldAlert,
-                className: "border-red-500/50 bg-red-500/10",
-                iconClassName: "text-red-500"
-            };
-        case "moderate-risk":
-            return {
-                icon: Shield,
-                className: "border-yellow-500/50 bg-yellow-500/10",
-                iconClassName: "text-yellow-500"
-            };
-        case "safe-zone":
-            return {
-                icon: ShieldCheck,
-                className: "border-green-500/50 bg-green-500/10",
-                iconClassName: "text-green-500"
-            };
-        case "safety-check":
-            return {
-                icon: ShieldQuestion,
-                className: "border-yellow-500/50 bg-yellow-500/10",
-                iconClassName: "text-yellow-500"
-            };
-        default:
-             return {
-                icon: Bell,
-                className: "border-border bg-secondary",
-                iconClassName: "text-secondary-foreground"
-            };
-    }
+interface Experience {
+  id: string;
+  authorName: string;
+  authorAvatar?: string;
+  title: string;
+  description: string;
+  rating: number;
+  createdAt?: {
+    seconds: number;
+    nanoseconds: number;
+  };
+  likes: number;
+  comments: any[];
 }
 
 export default function NotificationsPage() {
+  const [incidents, setIncidents] = useState<Experience[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const incidentsCollection = collection(db, "experiences");
+    const q = query(incidentsCollection, orderBy("createdAt", "desc"), limit(10));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const incidentsList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Experience));
+      setIncidents(incidentsList);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching incidents:", error);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+  
+  const formatDate = (timestamp: Experience["createdAt"]) => {
+      if (!timestamp) return "A while ago";
+      const date = new Date(timestamp.seconds * 1000);
+      return `${formatDistanceToNow(date)} ago`;
+  }
+
   return (
     <div className="container max-w-3xl py-8">
-       <div className="flex items-center gap-4 mb-8">
-          <Bell className="h-8 w-8"/>
-          <h1 className="text-3xl font-bold">Notifications</h1>
+      <div className="flex items-center gap-4 mb-8">
+        <Bell className="h-8 w-8" />
+        <h1 className="text-3xl font-bold">Recent Activity</h1>
       </div>
-      <div className="space-y-4">
-          {notifications.map((notification) => {
-              const styles = getNotificationStyle(notification.type);
-              const Icon = styles.icon;
-              return (
-                  <Card key={notification.id} className={cn("overflow-hidden", styles.className)}>
-                      <CardContent className="p-4 flex items-start gap-4">
-                           <div className={cn("p-2 rounded-full bg-background/70 mt-1", styles.iconClassName)}>
-                                <Icon className="h-6 w-6" />
-                           </div>
-                           <div className="flex-1">
-                               <div className="flex justify-between items-center">
-                                   <h3 className="font-semibold text-card-foreground">{notification.title}</h3>
-                                   <p className="text-xs text-muted-foreground">{notification.timestamp}</p>
-                               </div>
-                               <p className="text-sm text-muted-foreground mt-1">{notification.description}</p>
-                           </div>
-                      </CardContent>
-                  </Card>
-              );
-          })}
-      </div>
+      
+      <Card>
+          <CardHeader>
+              <CardTitle>Latest Incident Reports</CardTitle>
+              <CardDescription>Here are the latest safety reports from the community.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : incidents.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground">
+                 <Bell className="h-12 w-12 mb-4" />
+                 <p className="text-lg font-medium">No recent reports</p>
+                 <p>New community reports will appear here.</p>
+              </div>
+            ) : (
+                <div className="space-y-6">
+                    {incidents.map((incident, index) => (
+                        <div key={incident.id}>
+                            <div className="flex gap-4">
+                                <Avatar>
+                                    <AvatarImage src={incident.authorAvatar} alt={incident.authorName} />
+                                    <AvatarFallback><User className="h-5 w-5"/></AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1">
+                                    <div className="flex justify-between items-center">
+                                        <p className="font-semibold">{incident.authorName} submitted a report</p>
+                                        <p className="text-xs text-muted-foreground">{formatDate(incident.createdAt)}</p>
+                                    </div>
+                                    <Card className="mt-2">
+                                        <CardHeader className="p-4">
+                                            <CardTitle className="text-base">{incident.title}</CardTitle>
+                                             <div className="flex items-center gap-1 pt-1">
+                                                {[...Array(5)].map((_, i) => (
+                                                    <Star key={i} className={cn("w-4 h-4", i < incident.rating ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground/50")} />
+                                                ))}
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent className="p-4 pt-0">
+                                            <p className="text-sm text-muted-foreground">{incident.description}</p>
+                                        </CardContent>
+                                        <CardContent className="p-4 pt-0 flex gap-4 text-sm text-muted-foreground">
+                                           <div className="flex items-center gap-1.5">
+                                               <ThumbsUp className="w-4 h-4" />
+                                               <span>{incident.likes || 0} Likes</span>
+                                           </div>
+                                            <div className="flex items-center gap-1.5">
+                                               <MessageSquare className="w-4 h-4" />
+                                               <span>{incident.comments?.length || 0} Comments</span>
+                                           </div>
+                                        </CardContent>
+                                    </Card>
+                                </div>
+                            </div>
+                            {index < incidents.length - 1 && <Separator className="mt-6" />}
+                        </div>
+                    ))}
+                </div>
+            )}
+          </CardContent>
+      </Card>
     </div>
   );
 }

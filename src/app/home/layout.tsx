@@ -13,7 +13,7 @@ import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarTrigger
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { auth, db } from "@/lib/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
 
 
@@ -130,13 +130,33 @@ export default function HomeLayout({
 function HomeSidebarContent() {
     const pathname = usePathname();
     const { setIsAssistantOpen } = useAssistant();
+    const [user] = useAuthState(auth);
+    const [unreadNotifications, setUnreadNotifications] = useState(false);
+
+    useEffect(() => {
+        if (!user) return;
+        
+        // This is a simplified listener. A real app might check notifications targeted to the user.
+        // For this demo, we'll check the general `experiences` collection for new items.
+        // A more robust way would be a dedicated `user_notifications` collection.
+        const experiencesCollection = collection(db, "experiences");
+        const q = query(experiencesCollection, where("createdAt", ">", new Date(Date.now() - 24*60*60*1000))); // Check for new experiences in the last 24h
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            // A simple check: if there are any new documents, show the dot.
+            // This doesn't account for "read/unread" status.
+            setUnreadNotifications(!snapshot.empty);
+        });
+
+        return () => unsubscribe();
+    }, [user]);
 
     const navItems = [
       { href: "/home", icon: Home, label: "Dashboard" },
       { href: "/emergency", icon: MdOutlineEmergencyShare, label: "Emergency" },
       { href: "/add-experience", icon: FileText, label: "Add Experience" },
       { href: "/history", icon: MdHistoryToggleOff, label: "History" },
-      { href: "/notifications", icon: Bell, label: "Notifications" },
+      { href: "/notifications", icon: Bell, label: "Notifications", hasBadge: unreadNotifications },
       { href: "/community", icon: Users, label: "Community" },
     ];
     
@@ -146,7 +166,12 @@ function HomeSidebarContent() {
             <SidebarMenuItem key={item.label}>
                 <Link href={item.href} className="w-full">
                     <SidebarMenuButton isActive={pathname.startsWith(item.href)} tooltip={item.label}>
-                        <item.icon />
+                        <div className="relative">
+                            <item.icon />
+                            {item.hasBadge && (
+                                <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-600 ring-2 ring-background" />
+                            )}
+                        </div>
                     </SidebarMenuButton>
                 </Link>
             </SidebarMenuItem>
