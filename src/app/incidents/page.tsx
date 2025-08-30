@@ -57,7 +57,7 @@ const getSeverityStyles = (severity: string): { variant: "destructive" | "outlin
         case 'medium':
             return { variant: "secondary", className: "bg-yellow-500/80 text-secondary-foreground hover:bg-yellow-500/90" };
         case 'low':
-            return { variant: "secondary", className: "bg-green-500/80 text-secondary-foreground hover:bg-green-500/90"};
+            return { variant: "secondary", className: "bg-slate-700 text-slate-200 hover:bg-slate-700/90"};
         default:
             return { variant: "secondary", className: "" };
     }
