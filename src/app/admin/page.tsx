@@ -59,7 +59,7 @@ export default function AdminPage() {
     <div className="container max-w-6xl py-8 space-y-8">
       <div className="flex items-center gap-4">
         <ShieldAlert className="h-8 w-8 text-primary" />
-        <h1 className="text-3xl font-bold">Admin Panel</h1>
+        <h1 className="text-3xl font-bold">Staff Panel</h1>
       </div>
 
       {/* Panic Alerts Section */}

@@ -113,7 +113,7 @@ function HomeSidebarContent() {
       { href: "/history", icon: MdHistoryToggleOff, label: "History" },
       { href: "/notifications", icon: Bell, label: "Notifications" },
       { href: "/community", icon: Users, label: "Community" },
-      { href: "/admin", icon: ShieldAlert, label: "Admin" },
+      { href: "/admin", icon: ShieldAlert, label: "Staff Panel" },
     ];
     
     return (

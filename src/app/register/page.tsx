@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { UserPlus, Camera, Eye, EyeOff, Phone } from "lucide-react";
+import { UserPlus, Camera, Eye, EyeOff, Phone, Briefcase } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
@@ -33,7 +33,7 @@ import { Input } from "@/components/ui/input";
 const registerSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email({ message: "Please enter a valid email address." }),
-  phone: z.string().min(1, "Phone number is required"),
+  staffId: z.string().min(1, "Staff ID is required"),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
   profilePhoto: z.any().refine((file) => file, { message: "Profile photo is required." }),
@@ -53,7 +53,7 @@ export default function RegisterPage() {
     defaultValues: {
       name: "",
       email: "",
-      phone: "",
+      staffId: "",
       password: "",
       confirmPassword: "",
     },
@@ -72,7 +72,7 @@ export default function RegisterPage() {
   }
 
   function onSubmit(values: z.infer<typeof registerSchema>) {
-    console.log("Registration submitted with:", values);
+    console.log("Staff Registration submitted with:", values);
     // In a real application, you'd handle form submission here.
     router.push("/home");
   }
@@ -83,13 +83,13 @@ export default function RegisterPage() {
         <Card className="rounded-2xl shadow-2xl">
           <CardHeader className="space-y-4 text-center p-8">
             <div className="flex justify-center">
-              <UserPlus className="h-16 w-16 text-secondary" />
+              <UserPlus className="h-16 w-16 text-primary" />
             </div>
             <CardTitle className="text-3xl font-headline">
-              Create Account
+              Staff Registration
             </CardTitle>
             <CardDescription>
-              Join our tourist safety network.
+              Create a new staff account for the safety network.
             </CardDescription>
           </CardHeader>
           <CardContent className="px-8 space-y-6">
@@ -129,7 +129,7 @@ export default function RegisterPage() {
                            </FormControl>
                         </div>
                          <FormDescription className="text-xs text-muted-foreground text-left flex-1">
-                           Add a profile photo to help others recognize you.
+                           Add a profile photo for identification.
                         </FormDescription>
                       </div>
                       <FormMessage />
@@ -143,9 +143,9 @@ export default function RegisterPage() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name</FormLabel>
+                      <FormLabel>Full Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Your Name" {...field} />
+                        <Input placeholder="John Doe" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -156,11 +156,11 @@ export default function RegisterPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>Work Email</FormLabel>
                       <FormControl>
                         <Input
                           type="email"
-                          placeholder="your.email@example.com"
+                          placeholder="staff.member@example.com"
                           {...field}
                         />
                       </FormControl>
@@ -170,14 +170,14 @@ export default function RegisterPage() {
                 />
                  <FormField
                   control={form.control}
-                  name="phone"
+                  name="staffId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number</FormLabel>
+                      <FormLabel>Staff ID</FormLabel>
                       <FormControl>
                         <div className="relative">
-                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                           <Input type="tel" placeholder="Your contact number" {...field} className="pl-10" />
+                           <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                           <Input type="text" placeholder="Your unique staff ID" {...field} className="pl-10" />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -244,7 +244,7 @@ export default function RegisterPage() {
                   )}
                 />
                 <Button type="submit" className="w-full !mt-8 text-lg h-12 font-bold">
-                  Register
+                  Register Staff
                 </Button>
               </form>
             </Form>
