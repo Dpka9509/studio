@@ -29,9 +29,9 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { auth, db, storage } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { addDoc, collection, serverTimestamp, updateDoc, doc, arrayUnion } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { uploadImage } from "@/lib/cloudinary";
 
 const experienceSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
@@ -125,9 +125,8 @@ export default function AddExperiencePage() {
     try {
         let mediaUrl: string | null = null;
         if (values.media) {
-            const mediaRef = ref(storage, `experiences/${user.uid}/${Date.now()}_${values.media.name}`);
-            await uploadBytes(mediaRef, values.media);
-            mediaUrl = await getDownloadURL(mediaRef);
+            // Upload to Cloudinary instead of Firebase Storage
+            mediaUrl = await uploadImage(values.media, `experiences/${user.uid}`);
         }
 
         await addDoc(collection(db, "experiences"), {

@@ -11,8 +11,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { auth, db, storage } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { uploadImage } from "@/lib/cloudinary";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -86,10 +86,8 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      // 2. Upload profile photo to Firebase Storage
-      const photoRef = ref(storage, `profilePhotos/${user.uid}/${values.profilePhoto.name}`);
-      await uploadBytes(photoRef, values.profilePhoto);
-      const photoURL = await getDownloadURL(photoRef);
+      // 2. Upload profile photo to Cloudinary
+      const photoURL = await uploadImage(values.profilePhoto, `profilePhotos/users/${user.uid}`);
       
       // 2.5 Update Firebase Auth profile
       await updateProfile(user, {
