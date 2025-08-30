@@ -1,0 +1,160 @@
+
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { ShieldAlert, FileText, User, MapPin } from "lucide-react";
+
+// Placeholder data for panic alerts and reports
+const panicAlerts = [
+  {
+    id: "PANIC-001",
+    user: {
+      name: "John Doe",
+      avatar: "https://picsum.photos/100?random=10",
+    },
+    location: "29.95, -90.08", // Example coordinates
+    timestamp: "2 minutes ago",
+  },
+  {
+    id: "PANIC-002",
+    user: {
+      name: "Jane Smith",
+      avatar: "https://picsum.photos/100?random=11",
+    },
+    location: "40.71, -74.00",
+    timestamp: "5 minutes ago",
+  },
+];
+
+const userReports = [
+  {
+    id: "REP-012",
+    user: {
+      name: "Carlos Garcia",
+      email: "carlos.g@example.com",
+    },
+    type: "Safety Incident",
+    description: "Broken street light on Elm St, causing a dark and unsafe area.",
+    date: "2024-07-15",
+    status: "New",
+  },
+  {
+    id: "REP-011",
+    user: {
+        name: "Aisha Khan",
+        email: "aisha.k@example.com"
+    },
+    type: "App Bug",
+    description: "Map feature does not load correctly on the Firefox browser.",
+    date: "2024-07-14",
+    status: "In Progress",
+  },
+];
+
+
+export default function AdminPage() {
+  return (
+    <div className="container max-w-6xl py-8 space-y-8">
+      <div className="flex items-center gap-4">
+        <ShieldAlert className="h-8 w-8 text-primary" />
+        <h1 className="text-3xl font-bold">Admin Panel</h1>
+      </div>
+
+      {/* Panic Alerts Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ShieldAlert className="text-destructive"/>
+            Live Panic Alerts
+          </CardTitle>
+          <CardDescription>
+            Real-time alerts from users in distress.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>User</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Timestamp</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {panicAlerts.map((alert) => (
+                <TableRow key={alert.id} className="font-medium bg-destructive/10 hover:bg-destructive/20">
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                        <User className="h-5 w-5"/>
+                        <span>{alert.user.name}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4" />
+                      <a 
+                        href={`https://www.google.com/maps?q=${alert.location}`} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="underline hover:text-primary"
+                      >
+                        {alert.location}
+                      </a>
+                    </div>
+                  </TableCell>
+                  <TableCell>{alert.timestamp}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* User Reports Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText />
+            User Reports
+          </CardTitle>
+          <CardDescription>
+            Incidents and feedback submitted by users.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>User</TableHead>
+                <TableHead>Report Type</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {userReports.map((report) => (
+                <TableRow key={report.id}>
+                  <TableCell>
+                    <div className="font-medium">{report.user.name}</div>
+                    <div className="text-sm text-muted-foreground">{report.user.email}</div>
+                  </TableCell>
+                  <TableCell>
+                      <Badge variant="secondary">{report.type}</Badge>
+                  </TableCell>
+                  <TableCell className="max-w-xs truncate">{report.description}</TableCell>
+                  <TableCell>{report.date}</TableCell>
+                  <TableCell>
+                     <Badge variant={report.status === 'New' ? 'destructive' : 'outline'}>{report.status}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
