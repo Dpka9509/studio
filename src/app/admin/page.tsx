@@ -3,18 +3,8 @@
 
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Users, ShieldAlert, ShieldCheck, FileText } from "lucide-react";
-import dynamic from 'next/dynamic';
-import { useMemo } from 'react';
-
-// Dynamically import the map component to prevent SSR issues with Leaflet
-const IncidentMap = dynamic(() => import('@/components/maps/IncidentMap'), { 
-    ssr: false,
-    loading: () => <p className="text-muted-foreground">Loading map...</p> 
-});
 
 export default function AdminDashboardPage() {
-
-  const Map = useMemo(() => <IncidentMap />, []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -61,23 +51,14 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-       <div className="grid gap-6 md:grid-cols-2">
-           <Card className="flex flex-col">
+       <div className="grid gap-6 md:grid-cols-1">
+           <Card className="flex flex-col min-h-[400px]">
               <CardHeader>
                 <CardTitle>Recent Activity</CardTitle>
                 <CardDescription>A log of recent admin and user activities.</CardDescription>
               </CardHeader>
               <CardContent className="flex-1 flex items-center justify-center">
                  <p className="text-muted-foreground">Activity feed coming soon...</p>
-              </CardContent>
-            </Card>
-            <Card className="flex flex-col">
-              <CardHeader>
-                  <CardTitle>Real-Time Incident Map – India</CardTitle>
-                  <CardDescription>Live view of high-risk, moderate-risk, and safe zones.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1 p-0">
-                  {Map}
               </CardContent>
             </Card>
        </div>
