@@ -14,14 +14,22 @@ export default function EmergencyPage() {
   const [isAlertActive, setIsAlertActive] = useState(false);
   const { toast } = useToast();
   const { location, isLocating } = useLocation();
+  
+  const confirmationMessages = [
+    "Your location has been shared with authorities. Help is on the way.",
+    "Emergency services have been dispatched to your current location.",
+    "Your alert has been received. Responders are being mobilized.",
+    "Stay safe. Authorities have your location and are en route.",
+  ];
 
   const handlePanicClick = () => {
     const newAlertState = !isAlertActive;
     
     if (newAlertState) {
+      const randomMessage = confirmationMessages[Math.floor(Math.random() * confirmationMessages.length)];
       toast({
         title: "Emergency Alert Activated",
-        description: "Your location has been shared with authorities. Help is on the way.",
+        description: randomMessage,
         duration: 5000,
         variant: "destructive",
       });
