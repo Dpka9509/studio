@@ -1,7 +1,7 @@
 
 "use client";
 
-import { FileText, LifeBuoy, Shield, AlertTriangle, MapPin, Loader2, Link2, PlusCircle } from "lucide-react";
+import { FileText, LifeBuoy, Shield, AlertTriangle, MapPin, Loader2, Link2, PlusCircle, Phone } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,6 +53,12 @@ export default function HomePage() {
           title="Add Your Experience"
           description="Share a safety tip or experience with the community."
           onClick={() => router.push('/add-experience')}
+        />
+        <ActionCard
+          icon={Phone}
+          title="Emergency Call"
+          description="Immediately call emergency services."
+          onClick={() => window.location.href = 'tel:911'}
         />
       </div>
 
