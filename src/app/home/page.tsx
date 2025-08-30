@@ -184,7 +184,7 @@ export default function HomePage() {
           left: 0px;
           top: 50%;
           transform: translateY(-50%);
-          background-color: #4caf50; /* green */
+          background-color: #16a085; /* teal */
         }
 
         .right {
@@ -213,4 +213,5 @@ export default function HomePage() {
   );
 
     
+
 
