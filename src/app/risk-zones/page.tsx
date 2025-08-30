@@ -175,17 +175,18 @@ export default function RiskZonesPage() {
         </CardContent>
       </Card>
       
-      <Card className="mt-8">
-          <CardHeader>
-            <CardTitle>Test Notifications</CardTitle>
-            <CardDescription>Simulate entering a risk zone to test your notification settings.</CardDescription>
-          </Header>
-          <CardContent className="flex flex-wrap gap-4">
-            <Button variant="destructive" onClick={() => simulateZoneEntry('high')}>Test High Risk</Button>
-            <Button className="bg-yellow-500 hover:bg-yellow-600 text-black" onClick={() => simulateZoneEntry('moderate')}>Test Moderate Risk</Button>
-            <Button className="bg-green-600 hover:bg-green-700" onClick={() => simulateZoneEntry('low')}>Test Low Risk</Button>
-          </CardContent>
-      </Card>
+      <Card className="mt-8"> 
+  <CardHeader> 
+    <CardTitle>Test Notifications</CardTitle> 
+    <CardDescription>Simulate entering a risk zone to test your notification settings.</CardDescription> 
+  </CardHeader>   {/* ✅ Correct closing tag */}
+  <CardContent className="flex flex-wrap gap-4"> 
+    <Button variant="destructive" onClick={() => simulateZoneEntry('high')}>Test High Risk</Button> 
+    <Button className="bg-yellow-500 hover:bg-yellow-600 text-black" onClick={() => simulateZoneEntry('moderate')}>Test Moderate Risk</Button> 
+    <Button className="bg-green-600 hover:bg-green-700" onClick={() => simulateZoneEntry('low')}>Test Low Risk</Button> 
+  </CardContent> 
+</Card>
+
     </div>
   );
 }

@@ -43,7 +43,7 @@ const useLocalStorage = (key: string, initialValue: any) => {
             if (typeof window !== 'undefined') {
                 window.localStorage.setItem(key, JSON.stringify(valueToStore));
             }
-        } catch (error)
+        } catch (error) {
             console.log(error);
         }
     };
