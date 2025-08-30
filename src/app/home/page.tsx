@@ -1,7 +1,7 @@
 
 "use client";
 
-import { FileText, LifeBuoy, ShieldQuestion, AlertTriangle, PlusCircle } from "lucide-react";
+import { FileText, LifeBuoy, ShieldQuestion, AlertTriangle, PlusCircle, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
 
@@ -43,6 +43,12 @@ export default function HomePage() {
           title="Add Your Experience"
           description="Share a safety tip or experience with the community."
           onClick={() => router.push('/add-experience')}
+        />
+        <ActionCard
+          icon={ShieldCheck}
+          title="Simulate Safety Check"
+          description="See what a safety check notification looks like."
+          onClick={() => router.push('/safety-check')}
         />
       </div>
 
