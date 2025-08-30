@@ -127,8 +127,8 @@ export default function RiskZonesPage() {
           <CardTitle>Risk Zone Map</CardTitle>
           <CardDescription>This map shows nearby risk zones. Your location is marked with a blue dot.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-muted">
+        <CardContent className="p-0">
+          <div className="aspect-video w-full bg-muted">
              {isLoaded ? (
                 <GoogleMap
                     mapContainerStyle={containerStyle}
@@ -140,9 +140,9 @@ export default function RiskZonesPage() {
                     <Polygon paths={riskZones.moderate} options={zoneOptions.moderate} />
                     <Polygon paths={riskZones.low} options={zoneOptions.low} />
                 </GoogleMap>
-             ) : <Loader2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-10 animate-spin text-primary" />}
+             ) : <div className="w-full h-full flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}
           </div>
-           <div className="flex items-center justify-center space-x-2 bg-muted p-3 rounded-lg mt-4">
+           <div className="flex items-center justify-center space-x-2 bg-muted/50 p-3">
               <MapPin className="h-5 w-5 text-muted-foreground" />
               {isLocating ? (
                   <div className="flex items-center text-muted-foreground">
