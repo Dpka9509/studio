@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { collection, query, orderBy, onSnapshot, limit } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Bell, Loader2, MessageSquare, Star, ThumbsUp, User } from "lucide-react";
@@ -32,7 +32,7 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     const incidentsCollection = collection(db, "experiences");
-    const q = query(incidentsCollection, orderBy("createdAt", "desc"), limit(10));
+    const q = query(incidentsCollection, orderBy("createdAt", "desc"));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const incidentsList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Experience));
