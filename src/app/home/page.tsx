@@ -1,9 +1,10 @@
 
 "use client";
 
-import { Mic, Phone, ShieldAlert, FileText, Play } from "lucide-react";
+import { Phone, ShieldAlert, FileText, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAssistant } from "./layout";
+import { FcAssistant } from "react-icons/fc";
 
 export default function HomePage() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function HomePage() {
             onClick={() => setIsAssistantOpen(true)}
         >
              <div className="flex flex-col items-center justify-center">
-                <Mic className="h-8 w-8" />
+                <FcAssistant className="h-8 w-8" />
                 <span>Assistant</span>
             </div>
         </button>
