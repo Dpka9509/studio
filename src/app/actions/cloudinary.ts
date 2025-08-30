@@ -3,14 +3,15 @@
 
 import { v2 as cloudinary } from 'cloudinary';
 
-export const uploadImage = async (formData: FormData): Promise<string> => {
-    cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-      api_key: process.env.CLOUDINARY_API_KEY,
-      api_secret: process.env.CLOUDINARY_API_SECRET,
-      secure: true,
-    });
+// Configure Cloudinary with credentials from environment variables
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+});
 
+export const uploadImage = async (formData: FormData): Promise<string> => {
     const file = formData.get('file') as File;
     const folder = formData.get('folder') as string;
 
@@ -27,6 +28,7 @@ export const uploadImage = async (formData: FormData): Promise<string> => {
             resource_type: "auto"
         }, (err, result) => {
             if (err) {
+                console.error("Cloudinary upload error:", err);
                 return reject(err.message);
             }
             if (result) {
