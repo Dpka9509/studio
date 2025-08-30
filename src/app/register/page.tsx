@@ -33,10 +33,10 @@ import { Input } from "@/components/ui/input";
 const registerSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email({ message: "Please enter a valid email address." }),
-  phone: z.string().optional(),
+  phone: z.string().min(1, "Phone number is required"),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
-  profilePhoto: z.any().optional(),
+  profilePhoto: z.any().refine((file) => file, { message: "Profile photo is required." }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -67,7 +67,7 @@ export default function RegisterPage() {
         setPreviewImage(reader.result as string);
       };
       reader.readAsDataURL(file);
-      form.setValue("profilePhoto", file);
+      form.setValue("profilePhoto", file, { shouldValidate: true });
     }
   }
 
@@ -95,35 +95,48 @@ export default function RegisterPage() {
           <CardContent className="px-8 space-y-6">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <div className="flex justify-center space-x-4 items-center">
-                  <div className="relative">
-                    <label htmlFor="profilePhoto">
-                      <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center cursor-pointer hover:bg-muted/80 transition-colors">
-                        {previewImage ? (
-                          <Image
-                            src={previewImage}
-                            alt="Profile preview"
-                            width={96}
-                            height={96}
-                            className="rounded-full object-cover"
-                          />
-                        ) : (
-                          <Camera className="h-10 w-10 text-muted-foreground" />
-                        )}
+                 <FormField
+                  control={form.control}
+                  name="profilePhoto"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Profile Photo</FormLabel>
+                      <div className="flex justify-center space-x-4 items-center">
+                        <div className="relative">
+                          <label htmlFor="profilePhoto-input">
+                            <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center cursor-pointer hover:bg-muted/80 transition-colors">
+                              {previewImage ? (
+                                <Image
+                                  src={previewImage}
+                                  alt="Profile preview"
+                                  width={96}
+                                  height={96}
+                                  className="rounded-full object-cover"
+                                />
+                              ) : (
+                                <Camera className="h-10 w-10 text-muted-foreground" />
+                              )}
+                            </div>
+                          </label>
+                          <FormControl>
+                            <Input
+                              id="profilePhoto-input"
+                              type="file"
+                              className="hidden"
+                              accept="image/*"
+                              onChange={handlePhotoChange}
+                            />
+                           </FormControl>
+                        </div>
+                         <FormDescription className="text-xs text-muted-foreground text-left flex-1">
+                           Add a profile photo to help others recognize you.
+                        </FormDescription>
                       </div>
-                    </label>
-                    <Input
-                      id="profilePhoto"
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      onChange={handlePhotoChange}
-                    />
-                  </div>
-                   <FormDescription className="text-xs text-muted-foreground text-left flex-1">
-                    Optional: Add a profile photo to help others recognize you.
-                  </FormDescription>
-                </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
 
                 <FormField
                   control={form.control}
@@ -160,7 +173,7 @@ export default function RegisterPage() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number (Optional)</FormLabel>
+                      <FormLabel>Phone Number</FormLabel>
                       <FormControl>
                         <div className="relative">
                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -251,4 +264,3 @@ export default function RegisterPage() {
     </main>
   );
 }
-

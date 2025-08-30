@@ -34,10 +34,10 @@ import { cn } from "@/lib/utils";
 const signupSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email({ message: "Please enter a valid email address." }),
-  phone: z.string().optional(),
+  phone: z.string().min(1, "Phone number is required"),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
-  profilePhoto: z.any().optional(),
+  profilePhoto: z.any().refine((file) => file, { message: "Profile photo is required." }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -68,7 +68,7 @@ export default function SignupPage() {
         setPreviewImage(reader.result as string);
       };
       reader.readAsDataURL(file);
-      form.setValue("profilePhoto", file);
+      form.setValue("profilePhoto", file, { shouldValidate: true });
     }
   }
 
@@ -159,7 +159,7 @@ export default function SignupPage() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number (Optional)</FormLabel>
+                      <FormLabel>Phone Number</FormLabel>
                       <FormControl>
                          <div className="relative">
                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
