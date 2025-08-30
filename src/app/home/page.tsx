@@ -51,7 +51,7 @@ export default function HomePage() {
         {/* Right Button: Calling */}
         <button 
             className="btn right"
-            onClick={() => window.location.href = 'tel:112'}
+            onClick={() => window.location.href = 'tel:7906633967'}
             aria-label="Make an emergency call"
         >
             <div className="flex flex-col items-center justify-center">
