@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { verifyStaff } from "@/ai/flows/verifyStaff";
@@ -29,6 +29,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Loader2 } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -52,6 +53,7 @@ export default function StaffLoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
+      // Verify the user's role immediately after login
       const { isStaff } = await verifyStaff({ uid: user.uid });
 
       if (isStaff) {
@@ -61,7 +63,8 @@ export default function StaffLoginPage() {
         });
         router.push("/admin");
       } else {
-        await auth.signOut();
+        // If not staff, sign them out immediately and show an error.
+        await signOut(auth);
         toast({
           variant: "destructive",
           title: "Access Denied",
@@ -136,7 +139,7 @@ export default function StaffLoginPage() {
                   )}
                 />
                  <Button type="submit" className="w-full !mt-6" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? "Logging in..." : "Login to Admin Panel"}
+                  {form.formState.isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Login to Admin Panel"}
                 </Button>
               </form>
             </Form>

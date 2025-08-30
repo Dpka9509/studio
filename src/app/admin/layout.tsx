@@ -42,11 +42,6 @@ export default function AdminLayout({
             return;
         }
 
-        // Wait until the user object has the UID populated
-        if (!user.uid) {
-            return;
-        }
-
         try {
             const result = await verifyStaff({ uid: user.uid });
             if (result.isStaff) {
