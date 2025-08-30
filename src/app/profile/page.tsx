@@ -14,23 +14,37 @@ import { Label } from "@/components/ui/label";
 export default function ProfilePage() {
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
+  
+  // State for profile data
   const [name, setName] = useState("John Doe");
   const [email, setEmail] = useState("john.doe@example.com");
   const [profilePhoto, setProfilePhoto] = useState("https://picsum.photos/200");
+  
+  // Temporary state while editing
+  const [tempName, setTempName] = useState(name);
+  const [tempEmail, setTempEmail] = useState(email);
 
   const handleLogout = () => {
     console.log("User logged out");
     router.push("/");
   };
 
+  const handleEdit = () => {
+    setTempName(name);
+    setTempEmail(email);
+    setIsEditing(true);
+  };
+
   const handleSave = () => {
     // Here you would typically make an API call to save the data
-    console.log("Saving profile:", { name, email });
+    setName(tempName);
+    setEmail(tempEmail);
+    console.log("Saving profile:", { name: tempName, email: tempEmail });
     setIsEditing(false);
   };
   
   const handleCancel = () => {
-    // Reset to original values if needed, for now just exit editing mode
+    // Reset temporary state and exit editing mode
     setIsEditing(false);
   };
 
@@ -67,11 +81,11 @@ export default function ProfilePage() {
               <div className="grid gap-4 mt-4 w-full max-w-sm">
                  <div>
                     <Label htmlFor="name" className="sr-only">Name</Label>
-                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="text-center text-2xl font-bold h-12" />
+                    <Input id="name" value={tempName} onChange={(e) => setTempName(e.target.value)} className="text-center text-2xl font-bold h-12" />
                  </div>
                  <div>
                     <Label htmlFor="email" className="sr-only">Email</Label>
-                    <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="text-center text-muted-foreground h-10" />
+                    <Input id="email" type="email" value={tempEmail} onChange={(e) => setTempEmail(e.target.value)} className="text-center text-muted-foreground h-10" />
                  </div>
               </div>
             ) : (
@@ -92,7 +106,7 @@ export default function ProfilePage() {
             </Button>
           </div>
         ) : (
-          <Button size="sm" onClick={() => setIsEditing(true)}>
+          <Button size="sm" onClick={handleEdit}>
             <Edit className="mr-2 h-4 w-4" />
             Edit Profile
           </Button>
