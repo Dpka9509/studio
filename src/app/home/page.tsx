@@ -54,7 +54,7 @@ export default function HomePage() {
           icon={LifeBuoy}
           title="Safety Tips"
           description="Get useful tips to stay safe during your travels."
-          onClick={() => {}}
+          onClick={() => router.push('/safety-tips')}
         />
       </div>
 
