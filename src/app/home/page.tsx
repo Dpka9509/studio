@@ -1,3 +1,4 @@
+
 "use client";
 
 import { FileText, LifeBuoy, Shield } from "lucide-react";
@@ -20,7 +21,7 @@ export default function HomePage() {
         </p>
       </div>
 
-      <Card className="w-full max-w-md mx-auto mb-12 shadow-2xl bg-gradient-to-br from-red-500 to-red-700 text-destructive-foreground">
+      <Card className="w-full max-w-md mx-auto mb-12 shadow-2xl bg-gradient-to-br from-red-500 to-red-700 text-destructive-foreground rounded-3xl">
         <CardContent className="p-8 flex flex-col items-center justify-center text-center">
            <Link href="/emergency">
             <Button
