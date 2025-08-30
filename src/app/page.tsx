@@ -47,12 +47,16 @@ export default function LoginPage() {
 
   useEffect(() => {
     // This effect redirects already logged-in users.
-    // We let the onSubmit handler manage redirection for new logins.
-    if (user) {
-      // Don't redirect immediately. Let onSubmit handle it.
-      // A full implementation might check role here and redirect if session is still active.
+    if (!loading && user) {
+        verifyStaff({ uid: user.uid }).then(({ isStaff }) => {
+            if (isStaff) {
+                router.push("/admin");
+            } else {
+                router.push("/home");
+            }
+        });
     }
-  }, [user, router]);
+  }, [user, loading, router]);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -69,10 +73,9 @@ export default function LoginPage() {
 
       toast({
         title: "Login Successful",
-        description: "Welcome back! Verifying your role...",
+        description: "Welcome back! Redirecting...",
       });
       
-      // Verify user role
       const { isStaff } = await verifyStaff({ uid: loggedInUser.uid });
 
       if (isStaff) {
@@ -92,7 +95,7 @@ export default function LoginPage() {
     }
   }
 
-  if (loading) {
+  if (loading || user) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin" />
@@ -151,7 +154,7 @@ export default function LoginPage() {
                     </FormItem>
                   )}
                 />
-                 <Button type="submit" className="w-full !mt-6" variant="secondary" disabled={form.formState.isSubmitting}>
+                 <Button type="submit" className="w-full !mt-6" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting ? "Logging in..." : "Login"}
                 </Button>
               </form>
@@ -170,7 +173,7 @@ export default function LoginPage() {
                 Don't have an account?{" "}
                 <Link
                   href="/signup"
-                  className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Sign Up
                 </Link>
@@ -178,10 +181,10 @@ export default function LoginPage() {
              <div className="text-sm text-muted-foreground">
                 Are you a staff member?{" "}
                 <Link
-                  href="/register"
-                  className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
+                  href="/staff-login"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
-                  Create Staff Account
+                  Login Here
                 </Link>
             </div>
           </CardFooter>

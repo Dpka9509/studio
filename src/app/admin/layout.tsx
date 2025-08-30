@@ -167,5 +167,3 @@ function AdminSidebarContent({ staffInfo }: { staffInfo: StaffInfo | null }) {
         </SidebarMenu>
     )
 }
-
-

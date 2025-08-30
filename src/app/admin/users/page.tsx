@@ -88,7 +88,7 @@ export default function UserManagementPage() {
                                             </Badge>
                                         </TableCell>
                                         <TableCell>
-                                          {user.createdAt ? format(user.createdAt.toDate(), "PPP") : 'N/A'}
+                                          {user.createdAt?.toDate ? format(user.createdAt.toDate(), "PPP") : 'N/A'}
                                         </TableCell>
                                     </TableRow>
                                 ))}
