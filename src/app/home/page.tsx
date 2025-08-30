@@ -37,13 +37,7 @@ export default function HomePage() {
         </CardContent>
       </Card>
       
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <ActionCard
-          icon={Map}
-          title="Nearby Police"
-          description="Find the nearest police stations on the map."
-          onClick={() => router.push('/nearby-police')}
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <ActionCard
           icon={FileText}
           title="Report Incident"
