@@ -59,7 +59,7 @@ function MapUpdater({ center }: { center: LatLngExpression }) {
 
 export default function Map({ location }: MapProps) {
   const defaultPosition: [number, number] = [34.0522, -118.2437]; // Default to LA
-  const currentPosition = location ? [location.lat, location.lng] : defaultPosition;
+  const currentPosition = location ? [location.lat, location.lng] as [number, number] : defaultPosition;
   
   return (
     <MapContainer center={currentPosition} zoom={13} style={{ height: "100%", width: "100%" }}>
@@ -70,13 +70,13 @@ export default function Map({ location }: MapProps) {
       
       {location && <Marker position={[location.lat, location.lng]}><Tooltip>Your Location</Tooltip></Marker>}
       
-      <Polygon pathOptions={zoneOptions.high} positions={riskZones.high.map(p => [p.lat, p.lng])}>
+      <Polygon pathOptions={zoneOptions.high} positions={riskZones.high.map(p => [p.lat, p.lng] as [number, number])}>
         <Tooltip sticky>High Risk Zone</Tooltip>
       </Polygon>
-      <Polygon pathOptions={zoneOptions.moderate} positions={riskZones.moderate.map(p => [p.lat, p.lng])}>
+      <Polygon pathOptions={zoneOptions.moderate} positions={riskZones.moderate.map(p => [p.lat, p.lng] as [number, number])}>
         <Tooltip sticky>Moderate Risk Zone</Tooltip>
       </Polygon>
-      <Polygon pathOptions={zoneOptions.low} positions={riskZones.low.map(p => [p.lat, p.lng])}>
+      <Polygon pathOptions={zoneOptions.low} positions={riskZones.low.map(p => [p.lat, p.lng] as [number, number])}>
         <Tooltip sticky>Low Risk Zone</Tooltip>
       </Polygon>
 
