@@ -17,7 +17,6 @@ export default function EmergencyPage() {
 
   const handlePanicClick = () => {
     const newAlertState = !isAlertActive;
-    setIsAlertActive(newAlertState);
     
     if (newAlertState) {
       toast({
@@ -33,6 +32,7 @@ export default function EmergencyPage() {
             duration: 3000
         });
     }
+    setIsAlertActive(newAlertState);
   }
 
 

@@ -132,9 +132,8 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
         timeout: 10000,
         maximumAge: 0,
       });
-    } else {
-      setLocation(null);
-      setIsLocating(false);
+    } else if (isEnabled && permissionState === 'prompt') {
+      requestPermission();
     }
     
     return () => {
@@ -142,7 +141,7 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
         navigator.geolocation.clearWatch(watchId);
       }
     };
-  }, [isEnabled, permissionState]);
+  }, [isEnabled, permissionState, requestPermission]);
 
   const value = {
     location,
