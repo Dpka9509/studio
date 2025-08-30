@@ -175,6 +175,15 @@ export default function LoginPage() {
                   Sign Up
                 </Link>
             </div>
+             <div className="text-sm text-muted-foreground">
+                Are you a staff member?{" "}
+                <Link
+                  href="/register"
+                  className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
+                >
+                  Create Staff Account
+                </Link>
+            </div>
           </CardFooter>
         </Card>
       </div>
