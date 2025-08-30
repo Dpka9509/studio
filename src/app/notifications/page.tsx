@@ -2,8 +2,11 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Bell, Shield, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
+import { Bell, Shield, ShieldAlert, ShieldCheck, ShieldQuestion, Check, PhoneCall, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 const notifications = [
     {
@@ -79,6 +82,24 @@ const getNotificationStyle = (type: string) => {
 }
 
 export default function NotificationsPage() {
+    const router = useRouter();
+    const { toast } = useToast();
+
+    const handleAllGood = () => {
+        toast({
+            title: "Glad to hear it!",
+            description: "Your safety check has been dismissed. Stay safe!",
+        });
+    };
+
+    const handleEmergencyCall = () => {
+        window.location.href = "tel:112";
+    };
+
+    const handleSendAlert = () => {
+        router.push("/emergency");
+    };
+
   return (
     <div className="container max-w-3xl py-8">
        <div className="flex items-center gap-4 mb-8">
@@ -98,17 +119,35 @@ export default function NotificationsPage() {
                     const styles = getNotificationStyle(notification.type);
                     const Icon = styles.icon;
                     return (
-                        <div key={notification.id} className={cn("flex items-start gap-4 p-4 rounded-lg border", styles.className)}>
-                             <div className={cn("p-2 rounded-full bg-background mt-1", styles.iconClassName)}>
-                                <Icon className="h-6 w-6" />
-                             </div>
-                             <div className="flex-1">
-                                 <div className="flex justify-between items-center">
-                                    <h3 className="font-semibold">{notification.title}</h3>
-                                    <p className="text-xs text-muted-foreground">{notification.timestamp}</p>
-                                 </div>
-                                 <p className="text-sm text-muted-foreground mt-1">{notification.description}</p>
-                             </div>
+                        <div key={notification.id} className={cn("flex flex-col gap-4 p-4 rounded-lg border", styles.className)}>
+                             <div className="flex items-start gap-4">
+                                <div className={cn("p-2 rounded-full bg-background mt-1", styles.iconClassName)}>
+                                    <Icon className="h-6 w-6" />
+                                </div>
+                                <div className="flex-1">
+                                    <div className="flex justify-between items-center">
+                                        <h3 className="font-semibold">{notification.title}</h3>
+                                        <p className="text-xs text-muted-foreground">{notification.timestamp}</p>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground mt-1">{notification.description}</p>
+                                </div>
+                            </div>
+                            {notification.type === 'safety-check' && (
+                                <div className="flex justify-end gap-2">
+                                    <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={handleAllGood}>
+                                      <Check className="mr-2 h-4 w-4" />
+                                      All Good
+                                    </Button>
+                                    <Button size="sm" variant="outline" onClick={handleEmergencyCall}>
+                                      <PhoneCall className="mr-2 h-4 w-4" />
+                                      Call
+                                    </Button>
+                                    <Button size="sm" variant="destructive" onClick={handleSendAlert}>
+                                      <TriangleAlert className="mr-2 h-4 w-4" />
+                                      Alert
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     );
                 })}

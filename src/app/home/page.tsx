@@ -44,12 +44,6 @@ export default function HomePage() {
           description="Share a safety tip or experience with the community."
           onClick={() => router.push('/add-experience')}
         />
-         <ActionCard
-          icon={ShieldQuestion}
-          title="Simulate Safety Check"
-          description="See what a safety check notification looks like."
-          onClick={() => router.push('/safety-check')}
-        />
       </div>
 
     </div>
