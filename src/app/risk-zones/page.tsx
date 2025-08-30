@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -9,7 +9,6 @@ import { useToast } from "@/hooks/use-toast";
 import { MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleMap, useJsApiLoader, Marker, Polygon } from '@react-google-maps/api';
-import { useLocation } from "@/hooks/use-location";
 
 type RiskLevel = "high" | "moderate" | "low";
 
@@ -64,7 +63,8 @@ const zoneOptions = {
 };
 
 export default function RiskZonesPage() {
-  const { location, isLocating } = useLocation();
+  const [location, setLocation] = useState<{lat: number, lng: number} | null>(null);
+  const [isLocating, setIsLocating] = useState(true);
   const [notifications, setNotifications] = useState({
     high: true,
     moderate: true,
@@ -76,6 +76,31 @@ export default function RiskZonesPage() {
     id: 'google-map-script',
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
   });
+
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(position => {
+        setLocation({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        });
+        setIsLocating(false);
+      }, () => {
+        setIsLocating(false);
+        toast({
+          variant: "destructive",
+          title: "Location Unavailable",
+          description: "Could not fetch your location."
+        });
+      });
+    } else {
+        setIsLocating(false);
+        toast({
+          variant: "destructive",
+          title: "Geolocation not supported"
+        });
+    }
+  }, [toast]);
 
   const handleToggle = (level: RiskLevel) => {
     setNotifications(prev => ({ ...prev, [level]: !prev[level] }));

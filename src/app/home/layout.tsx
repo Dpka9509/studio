@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import VoiceAssistant from "@/components/VoiceAssistant";
-import { LocationProvider } from "@/hooks/use-location";
 
 export default function HomeLayout({
   children,
@@ -26,7 +25,6 @@ export default function HomeLayout({
   ];
 
   return (
-    <LocationProvider>
       <div className="flex flex-col min-h-screen bg-background">
         <header className="sticky top-0 z-40 w-full border-b bg-background">
           <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
@@ -83,6 +81,5 @@ export default function HomeLayout({
         </footer>
         <VoiceAssistant isOpen={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
       </div>
-    </LocationProvider>
   );
 }
