@@ -15,6 +15,8 @@ import { auth, db } from "@/lib/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
+import { useRiskZone } from "@/hooks/use-risk-zone";
+import ZoneAlert from "@/components/ZoneAlert";
 
 
 interface AssistantContextType {
@@ -34,10 +36,13 @@ export const useAssistant = () => {
 
 const AssistantProvider = ({ children }: { children: ReactNode }) => {
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const { currentZone, zoneVisitId } = useRiskZone();
+  
   return (
     <AssistantContext.Provider value={{ isAssistantOpen, setIsAssistantOpen }}>
       {children}
       <VoiceAssistant isOpen={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
+      <ZoneAlert zone={currentZone} key={zoneVisitId} />
     </AssistantContext.Provider>
   );
 };
