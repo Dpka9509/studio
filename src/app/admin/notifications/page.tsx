@@ -31,7 +31,7 @@ export default function AdminNotificationsPage() {
   useEffect(() => {
     const notificationsCollection = collection(db, "notifications");
     // Query for unread notifications, ordered by creation date
-    const q = query(notificationsCollection, where("read", "==", false), orderBy("createdAt", "desc"));
+    const q = query(notificationsCollection, orderBy("createdAt", "desc"));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const notificationsList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Notification));

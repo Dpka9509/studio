@@ -3,10 +3,9 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
-import { Users, ShieldAlert, ShieldCheck, FileText, Loader2, User, Bell } from "lucide-react";
+import { Users, ShieldAlert, FileText, Loader2, Bell } from "lucide-react";
 import { collection, onSnapshot, query, where, getCountFromServer, orderBy, limit } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 
