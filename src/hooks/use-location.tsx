@@ -3,6 +3,8 @@
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { useToast } from "@/hooks/use-toast";
+import { getPlaceName } from '@/ai/flows/getPlaceName';
+
 
 type LocationState = {
   lat: number;
@@ -30,18 +32,10 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchPlaceName = async (lat: number, lng: number) => {
     try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch place name: ${response.status} ${response.statusText}`);
-      }
-      const data = await response.json();
-      if (data && data.display_name) {
-        setPlaceName(data.display_name);
-      } else {
-        setPlaceName("Could not determine place name.");
-      }
+      const result = await getPlaceName({ lat, lng });
+      setPlaceName(result.placeName);
     } catch (error) {
-      console.error("Error fetching place name:", error);
+      console.error("Error fetching place name via flow:", error);
       setPlaceName("Could not determine place name.");
     }
   };
@@ -49,8 +43,12 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
   const handleSuccess = (position: GeolocationPosition) => {
     const { latitude, longitude } = position.coords;
     const newLocation = { lat: latitude, lng: longitude };
-    setLocation(newLocation);
-    fetchPlaceName(latitude, longitude);
+    
+    // Only update if location has meaningfully changed
+    if (location?.lat !== latitude || location?.lng !== longitude) {
+        setLocation(newLocation);
+        fetchPlaceName(latitude, longitude);
+    }
     setPermissionState('granted');
     setIsLocating(false);
   };
@@ -81,6 +79,18 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
     try {
       const result = await navigator.permissions.query({ name: 'geolocation' });
       setPermissionState(result.state);
+      
+      if (result.state === 'granted') {
+          requestPermission();
+      }
+
+      result.onchange = () => {
+        setPermissionState(result.state);
+        if (result.state === 'granted') {
+            requestPermission();
+        }
+      };
+
     } catch (error) {
       console.error("Error checking location permission:", error);
       setPermissionState('prompt');
@@ -119,8 +129,8 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
        // Start watching position
       watchId = navigator.geolocation.watchPosition(handleSuccess, handleError, {
         enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
+        timeout: 20000, // longer timeout for watch
+        maximumAge: 60000, // Allow cached position up to 1 minute
       });
     }
     
