@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { collection, query, orderBy, onSnapshot, doc, updateDoc } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot, doc, updateDoc, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Loader2, Bell, TriangleAlert, FileText, CheckCircle } from "lucide-react";
@@ -30,7 +30,8 @@ export default function AdminNotificationsPage() {
 
   useEffect(() => {
     const notificationsCollection = collection(db, "notifications");
-    const q = query(notificationsCollection, orderBy("createdAt", "desc"));
+    // Query for unread notifications, ordered by creation date
+    const q = query(notificationsCollection, where("read", "==", false), orderBy("createdAt", "desc"));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const notificationsList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Notification));
@@ -79,8 +80,8 @@ export default function AdminNotificationsPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Notifications</CardTitle>
-        <CardDescription>All system alerts and user reports will appear here.</CardDescription>
+        <CardTitle>Active Notifications</CardTitle>
+        <CardDescription>New system alerts and user reports will appear here. They will be removed once marked as read.</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -89,9 +90,9 @@ export default function AdminNotificationsPage() {
           </div>
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground">
-             <Bell className="h-12 w-12 mb-4" />
+             <CheckCircle className="h-12 w-12 mb-4 text-green-500" />
              <p className="text-lg font-medium">All caught up!</p>
-             <p>New notifications will appear here.</p>
+             <p>No new notifications at the moment.</p>
           </div>
         ) : (
           <div className="space-y-4">
