@@ -11,7 +11,7 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Mic, MicOff, Languages, Loader2, Play } from "lucide-react";
+import { Mic, MicOff, Languages, Loader2, Play, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -28,7 +28,7 @@ type VoiceAssistantProps = {
   onOpenChange: (isOpen: boolean) => void;
 };
 
-type AssistantState = "idle" | "recording" | "processing" | "speaking";
+type AssistantState = "idle" | "recording" | "processing" | "speaking" | "error";
 
 const languages = [
     { value: "en-US", label: "English" },
@@ -67,14 +67,8 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
       };
 
       recognition.onerror = (event: any) => {
-        toast({
-          variant: "destructive",
-          title: "Speech Recognition Error",
-          description: `An error occurred: ${event.error}. Please check your connection or browser permissions.`,
-        });
-        if (state === 'recording') {
-          setState("idle");
-        }
+        console.error("Speech recognition error:", event.error);
+        setState("error");
       };
       
       recognition.onend = () => {
@@ -87,6 +81,18 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
 
     }
   }, [state, toast]);
+  
+  useEffect(() => {
+    if (!isOpen) {
+        // Reset state when sheet is closed
+        setState("idle");
+        setTranscript("");
+        setResponse(null);
+        if (recognitionRef.current && state === "recording") {
+            recognitionRef.current.abort();
+        }
+    }
+  }, [isOpen, state]);
 
   useEffect(() => {
     if (recognitionRef.current) {
@@ -95,7 +101,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
   }, [selectedLanguage]);
 
   const handleRecord = () => {
-    if (state === "idle") {
+    if (state === "idle" || state === "error") {
       if (recognitionRef.current) {
         setState("recording");
         setTranscript("");
@@ -109,13 +115,14 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
               title: "Could not start microphone",
               description: "Another app might be using it, or permissions are blocked."
             });
-            setState('idle');
+            setState('error');
         }
       } else {
         toast({
             title: "Unsupported Browser",
             description: "Speech recognition is not supported in this browser.",
         });
+        setState("error");
       }
     } else if (state === "recording") {
       if (recognitionRef.current) {
@@ -146,7 +153,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
 
     } catch (error) {
         console.error("Conversation failed", error);
-        setState("idle");
+        setState("error");
     }
   }
 
@@ -201,22 +208,30 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
                 size="lg"
                 className={cn(
                     "w-20 h-20 rounded-full text-white shadow-lg transition-all duration-300",
-                    state === 'recording' ? 'bg-red-600 hover:bg-red-700 animate-pulse' : 'bg-primary hover:bg-primary/90',
-                    state === 'processing' && 'bg-yellow-500'
+                    state === 'recording' && 'bg-red-600 hover:bg-red-700 animate-pulse',
+                    (state === 'idle' || state === 'speaking') && 'bg-primary hover:bg-primary/90',
+                    state === 'processing' && 'bg-yellow-500',
+                    state === 'error' && 'bg-destructive hover:bg-destructive/90'
                 )}
                 disabled={state === 'processing' || state === 'speaking'}
             >
-              {state === 'idle' && <Mic className="w-8 h-8" />}
+              {(state === 'idle' || state === 'error') && <Mic className="w-8 h-8" />}
               {state === 'recording' && <MicOff className="w-8 h-8" />}
               {state === 'processing' && <Loader2 className="w-8 h-8 animate-spin" />}
               {state === 'speaking' && <Play className="w-8 h-8" />}
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground h-5">
+          <p className="text-sm text-muted-foreground h-5 text-center">
               {state === 'idle' && "Tap to speak"}
               {state === 'recording' && "Recording... Tap to stop."}
               {state === 'processing' && "Thinking..."}
               {state === 'speaking' && "Here is the response..."}
+              {state === 'error' && (
+                <span className="text-destructive font-medium flex items-center justify-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4"/>
+                    Could not start. Please try again.
+                </span>
+              )}
           </p>
         </SheetFooter>
       </SheetContent>
