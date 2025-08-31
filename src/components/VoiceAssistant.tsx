@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { chitchat, ChitChatOutput } from "@/ai/flows/chitchat";
+import { useToast } from "@/hooks/use-toast";
 
 type VoiceAssistantProps = {
   isOpen: boolean;
@@ -46,6 +47,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
   const [transcript, setTranscript] = useState("");
   const [response, setResponse] = useState<ChitChatOutput | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState("en-US");
+  const { toast } = useToast();
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any | null>(null); // For SpeechRecognition
@@ -65,6 +67,11 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
 
       recognition.onerror = (event: any) => {
         console.error("Speech recognition error", event.error);
+        toast({
+          variant: "destructive",
+          title: "Speech Recognition Error",
+          description: `An error occurred: ${event.error}. Please check your connection or browser permissions.`,
+        });
         if (state === 'recording') {
           setState("idle");
         }
@@ -79,7 +86,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
       recognitionRef.current = recognition;
 
     }
-  }, [state]);
+  }, [state, toast]);
 
   useEffect(() => {
     if (recognitionRef.current) {
@@ -97,11 +104,18 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
             recognitionRef.current.start();
         } catch(e) {
             console.error("Could not start recognition", e)
-            alert("Speech recognition could not be started. Another app might be using the microphone.");
+            toast({
+              variant: "destructive",
+              title: "Could not start microphone",
+              description: "Another app might be using it, or permissions are blocked."
+            });
             setState('idle');
         }
       } else {
-        alert("Speech recognition not supported in this browser.");
+        toast({
+            title: "Unsupported Browser",
+            description: "Speech recognition is not supported in this browser.",
+        });
       }
     } else if (state === "recording") {
       if (recognitionRef.current) {
