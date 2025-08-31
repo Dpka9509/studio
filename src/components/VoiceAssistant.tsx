@@ -62,8 +62,13 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
       
       recognition.onresult = (event: any) => {
         const spokenText = event.results[0][0].transcript;
-        setTranscript(spokenText);
-        handleConversation(spokenText);
+        if (spokenText) {
+          setTranscript(spokenText);
+          handleConversation(spokenText);
+        } else {
+            // This can happen if recognition ends without a clear result
+            setState("idle");
+        }
       };
 
       recognition.onerror = (event: any) => {
@@ -228,7 +233,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
               {state === 'error' && (
                 <span className="text-destructive font-medium flex items-center justify-center gap-1.5">
                     <AlertTriangle className="w-4 h-4"/>
-                    Could not start. Please try again.
+                    Could not start. Check mic permissions & connection.
                 </span>
               )}
           </p>
