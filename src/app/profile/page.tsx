@@ -6,16 +6,17 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { User, Edit, Lock, Bell, Globe, LogOut, ChevronRight, Save, XCircle, Camera, Loader2 } from "lucide-react";
+import { User, Edit, Lock, Bell, Globe, LogOut, ChevronRight, Save, XCircle, Camera, Loader2, Phone, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { signOut, updateProfile as updateAuthProfile } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { uploadImage } from "../actions/cloudinary";
 import { updateProfile } from "@/ai/flows/updateProfile";
+import { doc, getDoc } from "firebase/firestore";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -26,11 +27,17 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [emergencyContact, setEmergencyContact] = useState("");
   const [profilePhoto, setProfilePhoto] = useState("");
   
   // Temporary state while editing
   const [tempName, setTempName] = useState("");
   const [tempEmail, setTempEmail] = useState("");
+  const [tempPhone, setTempPhone] = useState("");
+  const [tempAddress, setTempAddress] = useState("");
+  const [tempEmergencyContact, setTempEmergencyContact] = useState("");
   const [newPhotoFile, setNewPhotoFile] = useState<File | null>(null);
   const [newPhotoPreview, setNewPhotoPreview] = useState<string | null>(null);
 
@@ -39,6 +46,19 @@ export default function ProfilePage() {
       setName(user.displayName || "");
       setEmail(user.email || "");
       setProfilePhoto(user.photoURL || "");
+
+      // Fetch additional user data from Firestore
+      const fetchUserData = async () => {
+        const userDocRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+          const data = userDoc.data();
+          setPhone(data.phone || "");
+          setAddress(data.address || "");
+          setEmergencyContact(data.emergencyContact || "");
+        }
+      };
+      fetchUserData();
     }
   }, [user]);
 
@@ -57,6 +77,9 @@ export default function ProfilePage() {
   const handleEdit = () => {
     setTempName(name);
     setTempEmail(email);
+    setTempPhone(phone);
+    setTempAddress(address);
+    setTempEmergencyContact(emergencyContact);
     setIsEditing(true);
   };
 
@@ -105,6 +128,9 @@ export default function ProfilePage() {
           name: tempName,
           email: tempEmail, // Note: changing email in Firestore, not in Auth
           photoURL: uploadedPhotoURL,
+          phone: tempPhone,
+          address: tempAddress,
+          emergencyContact: tempEmergencyContact,
       });
 
       if (!updateResult.success) {
@@ -114,6 +140,9 @@ export default function ProfilePage() {
       // 4. Update local state
       setName(tempName);
       setEmail(tempEmail);
+      setPhone(tempPhone);
+      setAddress(tempAddress);
+      setEmergencyContact(tempEmergencyContact);
       setProfilePhoto(uploadedPhotoURL);
       
       toast({ title: "Profile Updated", description: "Your changes have been saved." });
@@ -149,22 +178,48 @@ export default function ProfilePage() {
             </label>
           )}
         </div>
-        <div className="text-center">
+        <div className="text-center w-full max-w-sm">
             {isEditing ? (
-              <div className="grid gap-4 mt-4 w-full max-w-sm">
+              <div className="grid gap-4 mt-4">
                  <div>
-                    <Label htmlFor="name" className="sr-only">Name</Label>
-                    <Input id="name" value={tempName} onChange={(e) => setTempName(e.target.value)} className="text-center text-2xl font-bold h-12" disabled={isSaving} />
+                    <Label htmlFor="name">Name</Label>
+                    <Input id="name" value={tempName} onChange={(e) => setTempName(e.target.value)} disabled={isSaving} />
                  </div>
                  <div>
-                    <Label htmlFor="email" className="sr-only">Email</Label>
-                    <Input id="email" type="email" value={tempEmail} onChange={(e) => setTempEmail(e.target.value)} className="text-center text-muted-foreground h-10" disabled={isSaving} />
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" value={tempEmail} onChange={(e) => setTempEmail(e.target.value)} disabled={isSaving} />
+                 </div>
+                 <div>
+                    <Label htmlFor="phone">Phone</Label>
+                    <Input id="phone" type="tel" value={tempPhone} onChange={(e) => setTempPhone(e.target.value)} disabled={isSaving} />
+                 </div>
+                 <div>
+                    <Label htmlFor="address">Address</Label>
+                    <Input id="address" value={tempAddress} onChange={(e) => setTempAddress(e.target.value)} disabled={isSaving} />
+                 </div>
+                 <div>
+                    <Label htmlFor="emergencyContact">Emergency Contact</Label>
+                    <Input id="emergencyContact" type="tel" value={tempEmergencyContact} onChange={(e) => setTempEmergencyContact(e.target.value)} disabled={isSaving} />
                  </div>
               </div>
             ) : (
               <>
                 <h1 className="text-2xl font-bold">{name}</h1>
                 <p className="text-muted-foreground">{email}</p>
+                <div className="mt-4 space-y-2 text-left">
+                  <div className="flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-muted-foreground" />
+                    <span>{phone || "Not provided"}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Home className="w-4 h-4 text-muted-foreground" />
+                    <span>{address || "Not provided"}</span>
+                  </div>
+                   <div className="flex items-center gap-3">
+                    <User className="w-4 h-4 text-muted-foreground" />
+                    <span>{emergencyContact || "Not provided"} (Emergency)</span>
+                  </div>
+                </div>
               </>
             )}
         </div>
@@ -180,7 +235,7 @@ export default function ProfilePage() {
             </Button>
           </div>
         ) : (
-          <Button size="sm" onClick={handleEdit}>
+          <Button size="sm" onClick={handleEdit} className="mt-4">
             <Edit className="mr-2 h-4 w-4" />
             Edit Profile
           </Button>
@@ -223,3 +278,5 @@ function ProfileButton({ icon: Icon, label }: { icon: React.ElementType, label: 
     </Button>
   );
 }
+
+    

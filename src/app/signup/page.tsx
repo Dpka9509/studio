@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { Camera, Eye, EyeOff, User, Phone, Loader2 } from "lucide-react";
+import { Camera, Eye, EyeOff, User, Phone, Loader2, Home as HomeIcon } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
@@ -41,6 +41,8 @@ const signupSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email({ message: "Please enter a valid email address." }),
   phone: z.string().min(1, "Phone number is required"),
+  address: z.string().min(1, "Address is required"),
+  emergencyContact: z.string().min(1, "Emergency contact is required"),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string(),
   profilePhoto: z.instanceof(File, { message: "Profile photo is required." }),
@@ -63,6 +65,8 @@ export default function SignupPage() {
       name: "",
       email: "",
       phone: "",
+      address: "",
+      emergencyContact: "",
       password: "",
       confirmPassword: "",
     },
@@ -104,6 +108,8 @@ export default function SignupPage() {
         name: values.name,
         email: values.email,
         phone: values.phone,
+        address: values.address,
+        emergencyContact: values.emergencyContact,
         photoURL: photoURL,
         role: "user", // All signups from this page are regular users
         createdAt: serverTimestamp(),
@@ -224,6 +230,38 @@ export default function SignupPage() {
                 />
                 <FormField
                   control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Address</FormLabel>
+                      <FormControl>
+                         <div className="relative">
+                           <HomeIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                           <Input type="text" placeholder="Your address" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="emergencyContact"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact Number</FormLabel>
+                      <FormControl>
+                         <div className="relative">
+                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                           <Input type="tel" placeholder="Emergency contact number" {...field} className="pl-10" disabled={form.formState.isSubmitting}/>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="password"
                   render={({ field }) => (
                     <FormItem>
@@ -306,3 +344,5 @@ export default function SignupPage() {
     </main>
   );
 }
+
+    
