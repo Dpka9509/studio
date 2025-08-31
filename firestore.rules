@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only read and write their own documents.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Experiences can be read by anyone authenticated, but only created/updated by the author.
+    match /experiences/{experienceId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null;
+        allow update, delete: if request.auth != null && request.auth.uid == resource.data.authorId;
+    }
+
+    // Staff members can read notifications.
+    match /notifications/{notificationId} {
+        allow read: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff';
+        // Only the backend can create notifications, so we don't allow client-side creates.
+        allow create: if false; 
+    }
+
+    // Staff members can read panic alerts.
+    match /panic_alerts/{alertId} {
+        allow read: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff';
+        // Only authenticated users can create/update their own panic alert.
+        allow write: if request.auth != null && request.auth.uid == alertId;
+    }
+
+    // Fallback rule to deny all other access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
