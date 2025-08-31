@@ -52,6 +52,11 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any | null>(null); // For SpeechRecognition
+  const stateRef = useRef(state); // Ref to track state inside callbacks
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -76,15 +81,16 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
       };
       
       recognition.onend = () => {
-         if (state === 'recording') {
+        // Only move to processing if we were actively recording and haven't transitioned to another state.
+        if (stateRef.current === 'recording') {
             setState("processing");
-         }
+        }
       };
 
       recognitionRef.current = recognition;
 
     }
-  }, [state, toast]);
+  }, [toast]);
   
   useEffect(() => {
     if (!isOpen) {
@@ -92,11 +98,11 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
         setState("idle");
         setTranscript("");
         setResponse(null);
-        if (recognitionRef.current && state === "recording") {
+        if (recognitionRef.current && stateRef.current === "recording") {
             recognitionRef.current.abort();
         }
     }
-  }, [isOpen, state]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (recognitionRef.current) {
@@ -132,7 +138,7 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
       if (recognitionRef.current) {
         recognitionRef.current.stop();
       }
-      setState("processing");
+      // The onend handler will now correctly set the state to "processing".
     }
   };
 
