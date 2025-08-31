@@ -30,7 +30,14 @@ export const LocationProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchPlaceName = async (lat: number, lng: number) => {
     try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`, {
+        headers: {
+            'User-Agent': 'SafePassageApp/1.0 (safepassage@example.com)'
+        }
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch: ${response.status} ${response.statusText}`);
+      }
       const data = await response.json();
       if (data && data.display_name) {
         setPlaceName(data.display_name);
