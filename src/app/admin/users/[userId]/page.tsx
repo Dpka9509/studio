@@ -8,7 +8,7 @@ import { notFound } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, User, Calendar, Mail, FileText, Star } from 'lucide-react';
+import { Loader2, User, Calendar, Mail, FileText, Star, Phone, Home as HomeIcon } from 'lucide-react';
 import { format, formatDistanceToNow } from "date-fns";
 
 interface User {
@@ -21,6 +21,9 @@ interface User {
     seconds: number;
     nanoseconds: number;
   };
+  phone?: string;
+  address?: string;
+  emergencyContact?: string;
 }
 
 interface Experience {
@@ -114,6 +117,18 @@ export default function UserProfilePage({ params }: { params: { userId: string }
             <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4"/>
                 <a href={`mailto:${user.email}`} className="truncate hover:underline">{user.email}</a>
+            </div>
+             <div className="flex items-center gap-2">
+                <Phone className="h-4 w-4"/>
+                <span>{user.phone || 'Not provided'}</span>
+            </div>
+             <div className="flex items-start gap-2">
+                <HomeIcon className="h-4 w-4 mt-0.5"/>
+                <span className="flex-1">{user.address || 'Not provided'}</span>
+            </div>
+            <div className="flex items-center gap-2 font-medium text-destructive/80">
+                <User className="h-4 w-4"/>
+                <span>{user.emergencyContact || 'Not provided'} (Emergency)</span>
             </div>
             <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4"/>
