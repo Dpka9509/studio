@@ -67,7 +67,6 @@ export default function VoiceAssistant({ isOpen, onOpenChange }: VoiceAssistantP
       };
 
       recognition.onerror = (event: any) => {
-        console.error("Speech recognition error:", event.error);
         setState("error");
       };
       
