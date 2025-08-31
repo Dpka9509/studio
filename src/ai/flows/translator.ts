@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A multi-language voice translator agent.
@@ -30,6 +31,7 @@ export async function translate(input: TranslateInput): Promise<TranslateOutput>
 
 const translatePrompt = ai.definePrompt({
   name: 'translatePrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: TranslateInputSchema},
   output: {schema: z.object({ translation: z.string() })},
   prompt: `Translate the following text to {{targetLanguage}}:
