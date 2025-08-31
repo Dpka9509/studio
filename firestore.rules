@@ -2,48 +2,63 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+  
+    function isAuth() {
+      return request.auth != null;
+    }
+    
+    function isOwner(uid) {
+      return isAuth() && request.auth.uid == uid;
+    }
 
-    // Helper functions
     function isStaff() {
-      return request.auth.token.role == 'staff';
+      return isAuth() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff';
     }
 
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-    
-    // Users can be read by any authenticated user, but only modified by their owner or staff.
+    // Users collection
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if isOwner(userId) || isStaff();
+      // Admins can read/write any user document.
+      // Users can only read/write their own document.
+      allow read, write: if isStaff() || isOwner(userId);
     }
     
-    // Experiences can be read by any authenticated user.
-    // They can only be created, updated, or deleted by their owner.
+    // Experiences collection
     match /experiences/{experienceId} {
-        allow read: if request.auth != null;
-        allow create, update, delete: if isOwner(request.resource.data.authorId);
+      // Admins can read/write any experience.
+      // Any authenticated user can create an experience.
+      // Any authenticated user can read any experience.
+      allow read, create: if isAuth();
+      allow update, delete: if isStaff();
     }
-
-    // Panic alerts can be read by staff, and written by their owner.
+    
+    // Panic Alerts collection
     match /panic_alerts/{userId} {
+      // Admins can read any panic alert.
+      // Users can only create/update their own panic alert.
       allow read: if isStaff();
-      allow write: if isOwner(userId);
-    }
-    
-    // Notifications can be listed and read by staff.
-    match /notifications/{notificationId} {
-        allow list, read, write: if isStaff();
-    }
-    
-    // Risk zones can be read by any authenticated user.
-    match /risk_zones/{zoneId} {
-        allow read: if request.auth != null;
+      allow create, update: if isOwner(userId);
     }
 
-    // Zone visit logs can be created by any authenticated user.
+    // Notifications collection
+    match /notifications/{notificationId} {
+      // Only staff can read/write notifications.
+      allow read, write, create, delete: if isStaff();
+    }
+    
+    // Risk Zones collection
+    match /risk_zones/{zoneId} {
+      // Any authenticated user can read risk zones.
+      // Only staff can create/update/delete them.
+      allow read: if isAuth();
+      allow write: if isStaff();
+    }
+    
+    // Zone Visit Logs collection
     match /zone_visit_logs/{logId} {
-        allow create: if request.auth != null;
+       // Any authenticated user can create a log for themselves.
+       // Staff can read all logs.
+       allow create: if isAuth();
+       allow read: if isStaff();
     }
   }
 }
