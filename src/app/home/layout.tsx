@@ -17,6 +17,7 @@ import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
 import { useRiskZone } from "@/hooks/use-risk-zone";
 import ZoneAlert from "@/components/ZoneAlert";
+import { useInactivityWatcher } from "@/hooks/useInactivityWatcher";
 
 
 interface AssistantContextType {
@@ -37,6 +38,13 @@ export const useAssistant = () => {
 const AssistantProvider = ({ children }: { children: ReactNode }) => {
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const { currentZone, zoneVisitId } = useRiskZone();
+  const router = useRouter();
+
+  // Initialize inactivity watcher
+  useInactivityWatcher(() => {
+    // Navigate to safety check page on inactivity
+    router.push('/safety-check');
+  });
   
   return (
     <AssistantContext.Provider value={{ isAssistantOpen, setIsAssistantOpen }}>
