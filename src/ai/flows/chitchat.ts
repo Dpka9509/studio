@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A conversational AI agent that can chat in multiple languages.
@@ -30,6 +31,7 @@ export async function chitchat(input: ChitChatInput): Promise<ChitChatOutput> {
 
 const chatPrompt = ai.definePrompt({
   name: 'chitchatPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: ChitChatInputSchema},
   output: {schema: z.object({ response: z.string() })},
   prompt: `You are a friendly and helpful voice assistant. Respond to the user's query concisely in the same language they are using.
