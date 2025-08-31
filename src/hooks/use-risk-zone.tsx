@@ -6,7 +6,10 @@ import { collection, getDocs, addDoc, serverTimestamp, GeoPoint } from 'firebase
 import { db, auth } from '@/lib/firebase';
 import { useLocation } from './use-location';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { polygon, point as turfPoint, booleanPointInPolygon } from '@turf/turf';
+import { polygon } from '@turf/helpers';
+import { point as turfPoint } from '@turf/helpers';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+
 
 export type RiskZone = {
   id: string;
