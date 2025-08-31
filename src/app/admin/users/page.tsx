@@ -8,8 +8,10 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye } from "lucide-react";
 import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 interface User {
   id: string;
@@ -92,7 +94,12 @@ export default function UserManagementPage() {
                   </TableCell>
                   <TableCell>{formatDate(user.createdAt)}</TableCell>
                   <TableCell>
-                    {/* Add action buttons here, e.g., Edit, Delete */}
+                    <Link href={`/admin/users/${user.id}`}>
+                        <Button variant="outline" size="sm">
+                            <Eye className="mr-2 h-4 w-4"/>
+                            View
+                        </Button>
+                    </Link>
                   </TableCell>
                 </TableRow>
               ))}
@@ -103,5 +110,3 @@ export default function UserManagementPage() {
     </Card>
   );
 }
-
-    
