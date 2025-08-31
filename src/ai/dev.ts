@@ -5,4 +5,4 @@ import './flows/translator';
 import './flows/chitchat';
 import './flows/updateProfile';
 import './flows/getPlaceName';
-
+import './flows/createInactivityAlert';
