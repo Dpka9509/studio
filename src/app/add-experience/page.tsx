@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Star, Upload, Send, User } from "lucide-react";
+import { Star, Upload, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,10 +27,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { auth, db } from "@/lib/firebase";
-import { addDoc, collection, serverTimestamp, updateDoc, doc, arrayUnion } from "firebase/firestore";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { uploadImage } from "@/app/actions/cloudinary";
 
 const experienceSchema = z.object({
@@ -40,42 +38,10 @@ const experienceSchema = z.object({
   media: z.instanceof(File).optional(),
 });
 
-const initialReviews = [
-    {
-      id: 1,
-      author: "Jane Smith",
-      avatarUrl: "https://picsum.photos/100?random=1",
-      avatarHint: "woman face",
-      comment: "This was incredibly helpful, thank you for sharing!",
-      timestamp: "2 hours ago",
-    },
-    {
-      id: 2,
-      author: "Carlos Garcia",
-      avatarUrl: "https://picsum.photos/100?random=2",
-      avatarHint: "man smiling",
-      comment: "Good to know. I was planning to walk through that area tonight. I'll take a different route now.",
-      timestamp: "5 hours ago",
-    },
-     {
-      id: 3,
-      author: "Aisha Khan",
-      avatarUrl: "https://picsum.photos/100?random=3",
-      avatarHint: "person glasses",
-      comment: "I had a similar experience last month. The lighting there is terrible.",
-      timestamp: "1 day ago",
-    },
-];
-
-// This is a placeholder for a real experience ID when viewing a specific one.
-const CURRENT_EXPERIENCE_ID = "placeholder-experience-id"; 
-
 export default function AddExperiencePage() {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [mediaPreview, setMediaPreview] = useState<string | null>(null);
-  const [reviews, setReviews] = useState(initialReviews);
-  const [newReview, setNewReview] = useState("");
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof experienceSchema>>({
@@ -142,6 +108,7 @@ export default function AddExperiencePage() {
             createdAt: serverTimestamp(),
             likes: 0,
             comments: [],
+            status: "New", // Default status for all new reports
         });
 
         // Create a notification for the new experience report
@@ -168,58 +135,6 @@ export default function AddExperiencePage() {
             variant: "destructive",
             title: "Submission Error",
             description: error.message || "Could not share your experience.",
-        });
-    }
-  }
-
-  const handleReviewSubmit = async () => {
-    const user = auth.currentUser;
-    if (!user) {
-        toast({ variant: "destructive", title: "Not Authenticated" });
-        return;
-    }
-    if (newReview.trim() === "") {
-        toast({ variant: "destructive", title: "Empty Review" });
-        return;
-    }
-
-    try {
-        const experienceRef = doc(db, "experiences", CURRENT_EXPERIENCE_ID);
-        const reviewObject = {
-            authorId: user.uid,
-            authorName: user.displayName || "Anonymous",
-            authorAvatar: user.photoURL || "",
-            comment: newReview,
-            timestamp: serverTimestamp(),
-        };
-
-        await updateDoc(experienceRef, {
-            comments: arrayUnion(reviewObject)
-        });
-
-        // This is a local update for immediate feedback. In a real app, you'd re-fetch the data.
-        setReviews([
-            { 
-                id: Date.now(), 
-                author: reviewObject.authorName, 
-                avatarUrl: reviewObject.authorAvatar,
-                avatarHint: "person face",
-                comment: reviewObject.comment,
-                timestamp: "Just now"
-            }, 
-            ...reviews
-        ]);
-        setNewReview("");
-        toast({
-            title: "Review Submitted",
-            description: "Thank you for your feedback!",
-        });
-    } catch (error: any) {
-        console.error("Error submitting review:", error);
-        toast({
-            variant: "destructive",
-            title: "Review Error",
-            description: "Could not submit your review. This is a demo card.",
         });
     }
   }
@@ -328,43 +243,6 @@ export default function AddExperiencePage() {
               </Button>
             </form>
           </Form>
-        </CardContent>
-      </Card>
-      
-      <Card className="mt-8">
-        <CardHeader>
-          <CardTitle className="text-xl">Community Reviews</CardTitle>
-          <CardDescription>See what others are saying about this experience.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <div className="space-y-6">
-                <div className="flex gap-3">
-                    <Input 
-                        placeholder="Was this helpful? Share your thoughts..."
-                        value={newReview}
-                        onChange={(e) => setNewReview(e.target.value)}
-                    />
-                    <Button onClick={handleReviewSubmit}>Submit Review</Button>
-                </div>
-                <Separator />
-                <div className="space-y-6">
-                    {reviews.map(review => (
-                        <div key={review.id} className="flex gap-4">
-                            <Avatar>
-                                <AvatarImage src={review.avatarUrl} alt={review.author} data-ai-hint={review.avatarHint}/>
-                                <AvatarFallback><User className="h-5 w-5"/></AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1">
-                                <div className="flex justify-between items-center">
-                                    <p className="font-semibold">{review.author}</p>
-                                    <p className="text-xs text-muted-foreground">{review.timestamp}</p>
-                                </div>
-                                <p className="text-muted-foreground mt-1">{review.comment}</p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
         </CardContent>
       </Card>
     </main>
