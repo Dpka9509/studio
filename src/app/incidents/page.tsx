@@ -1,69 +1,74 @@
 
 "use client";
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert, Star, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { format } from 'date-fns';
 
-const incidents = [
-  {
-    id: "INC-001",
-    title: "Suspicious individual near ATM",
-    location: "Main Street & 2nd Ave",
-    timestamp: "2024-07-29 10:15 PM",
-    status: "Under Review",
-    severity: "Medium",
-  },
-  {
-    id: "INC-002",
-    title: "Attempted pickpocketing on bus",
-    location: "Bus Route 5, Downtown",
-    timestamp: "2024-07-29 08:30 PM",
-    status: "Resolved",
-    severity: "Low",
-  },
-  {
-    id: "INC-003",
-    title: "Aggressive panhandling",
-    location: "City Park Entrance",
-    timestamp: "2024-07-28 05:00 PM",
-    status: "Closed",
-    severity: "Low",
-  },
-  {
-    id: "INC-004",
-    title: "Streetlight outage in dark alley",
-    location: "Behind Grand Hotel",
-    timestamp: "2024-07-28 11:00 PM",
-    status: "Reported",
-    severity: "High",
-  },
-   {
-    id: "INC-005",
-    title: "Unattended luggage at train station",
-    location: "Central Station, Platform 3",
-    timestamp: "2024-07-27 01:20 PM",
-    status: "Resolved",
-    severity: "Medium",
-  },
-];
-
-const getSeverityStyles = (severity: string): { variant: "destructive" | "outline" | "secondary", className: string } => {
-    switch (severity.toLowerCase()) {
-        case 'high':
-            return { variant: "destructive", className: "" };
-        case 'medium':
-            return { variant: "secondary", className: "bg-yellow-500/80 text-secondary-foreground hover:bg-yellow-500/90" };
-        case 'low':
-            return { variant: "secondary", className: "bg-slate-700 text-slate-200 hover:bg-slate-700/90"};
-        default:
-            return { variant: "secondary", className: "" };
-    }
+interface Experience {
+  id: string;
+  title: string;
+  description: string;
+  createdAt: {
+    seconds: number;
+    nanoseconds: number;
+  };
+  rating: number;
+  status?: string;
+  authorName: string;
 }
 
 export default function IncidentsPage() {
+  const [incidents, setIncidents] = useState<Experience[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const incidentsCollection = collection(db, "experiences");
+    const q = query(incidentsCollection, orderBy("createdAt", "desc"));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const incidentsList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Experience));
+      setIncidents(incidentsList);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching incidents:", error);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const formatDate = (timestamp: Experience["createdAt"]) => {
+      if (!timestamp) return "N/A";
+      const date = new Date(timestamp.seconds * 1000);
+      return format(date, "PPP p");
+  }
+
+  const getRatingSeverity = (rating: number): "high" | "medium" | "low" => {
+    if (rating <= 2) return "high";
+    if (rating === 3) return "medium";
+    return "low";
+  }
+
+  const getSeverityStyles = (severity: "high" | "medium" | "low"): { variant: "destructive" | "outline" | "secondary", className: string } => {
+      switch (severity) {
+          case 'high':
+              return { variant: "destructive", className: "" };
+          case 'medium':
+              return { variant: "secondary", className: "bg-yellow-500/80 text-secondary-foreground hover:bg-yellow-500/90" };
+          case 'low':
+              return { variant: "secondary", className: "bg-green-600/80 text-white hover:bg-green-600/90"};
+          default:
+              return { variant: "secondary", className: "" };
+      }
+  }
+
   return (
     <div className="container max-w-4xl py-8">
       <div className="flex items-center gap-4 mb-8">
@@ -72,39 +77,53 @@ export default function IncidentsPage() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Recent Incidents</CardTitle>
+          <CardTitle>Community Incident Feed</CardTitle>
           <CardDescription>
-            A log of recently reported safety incidents in the area.
+            A real-time log of all reported safety incidents from the community.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Title</TableHead>
-                <TableHead>Timestamp</TableHead>
-                <TableHead>Severity</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {incidents.map((incident) => {
-                const severityStyles = getSeverityStyles(incident.severity);
-                return (
-                  <TableRow key={incident.id}>
-                    <TableCell className="font-mono">{incident.id}</TableCell>
-                    <TableCell className="font-medium">{incident.title}</TableCell>
-                    <TableCell>{incident.timestamp}</TableCell>
-                    <TableCell>
-                        <Badge variant={severityStyles.variant} className={cn(severityStyles.className)}>{incident.severity}</Badge>
-                    </TableCell>
-                    <TableCell>{incident.status}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+          {isLoading ? (
+             <div className="flex justify-center items-center h-64">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Reported By</TableHead>
+                  <TableHead>Timestamp</TableHead>
+                  <TableHead>Severity</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {incidents.map((incident) => {
+                  const severity = getRatingSeverity(incident.rating);
+                  const severityStyles = getSeverityStyles(severity);
+                  return (
+                    <TableRow key={incident.id}>
+                      <TableCell className="font-medium">{incident.title}</TableCell>
+                       <TableCell>{incident.authorName}</TableCell>
+                      <TableCell>{formatDate(incident.createdAt)}</TableCell>
+                      <TableCell>
+                          <Badge variant={severityStyles.variant} className={cn(severityStyles.className, "capitalize")}>
+                            <Star className="w-3 h-3 mr-1.5" />
+                            {severity} ({incident.rating})
+                          </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={incident.status === 'resolved' ? 'secondary' : 'default'}>
+                           {incident.status || 'New'}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>
