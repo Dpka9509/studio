@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Home, User, Settings, Mic, TriangleAlert, Bell, Users, Clock, FileText } from "lucide-react";
+import { Home, User, Settings, Mic, TriangleAlert, Bell, Users, Clock, FileText, ShieldQuestion } from "lucide-react";
 import { MdOutlineEmergencyShare, MdHistoryToggleOff } from "react-icons/md";
 import { usePathname, useRouter } from 'next/navigation';
 import { cn } from "@/lib/utils";
@@ -171,6 +171,7 @@ function HomeSidebarContent() {
       { href: "/history", icon: MdHistoryToggleOff, label: "History" },
       { href: "/notifications", icon: Bell, label: "Notifications", hasBadge: unreadNotifications },
       { href: "/community", icon: Users, label: "Community" },
+      { href: "/safety-check", icon: ShieldQuestion, label: "Safety Check" },
     ];
     
     return (
